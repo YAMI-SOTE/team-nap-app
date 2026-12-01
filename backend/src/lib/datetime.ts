@@ -8,6 +8,8 @@
  *     label in Asia/Tokyo (as home and naps always have).
  */
 
+import type { Locale } from "../i18n/locale.js";
+
 export const TIMEZONE = "Asia/Tokyo";
 
 function pad(value: number): string {
@@ -60,8 +62,21 @@ export function calendarWeekAgo(weeksAgo: number): ReturnType<typeof calendarWee
   return calendarWeek(ref);
 }
 
-/** "M月D日 (曜)" for the given date, rendered in JST. */
-export function jstTodayLabel(date: Date = new Date()): string {
+/**
+ * Today's header label, rendered in JST.
+ *   ja → "M月D日 (曜)"   e.g. "11月27日 (金)"
+ *   en → "Fri, Nov 27"
+ */
+export function jstTodayLabel(date: Date = new Date(), locale: Locale = "ja"): string {
+  if (locale === "en") {
+    return new Intl.DateTimeFormat("en-US", {
+      timeZone: TIMEZONE,
+      month: "short",
+      day: "numeric",
+      weekday: "short",
+    }).format(date);
+  }
+
   const parts = new Intl.DateTimeFormat("ja-JP", {
     timeZone: TIMEZONE,
     month: "numeric",
@@ -75,13 +90,26 @@ export function jstTodayLabel(date: Date = new Date()): string {
   return `${get("month")}月${get("day")}日 (${get("weekday")})`;
 }
 
-/** "M月D日 (曜)" for a "YYYY-MM-DD" string; month/day taken literally. */
-export function jstDateLabelFromISO(dateISO: string): string {
+/**
+ * Same label for a "YYYY-MM-DD" string; month/day taken literally.
+ *   ja → "M月D日 (曜)"   en → "Fri, Nov 27"
+ */
+export function jstDateLabelFromISO(dateISO: string, locale: Locale = "ja"): string {
   const [year, month, day] = dateISO.split("-").map(Number);
+  // Noon UTC keeps the literal calendar day under any server timezone.
+  const date = new Date(Date.UTC(year, month - 1, day, 12));
+  if (locale === "en") {
+    return new Intl.DateTimeFormat("en-US", {
+      timeZone: "UTC",
+      month: "short",
+      day: "numeric",
+      weekday: "short",
+    }).format(date);
+  }
   const weekday = new Intl.DateTimeFormat("ja-JP", {
-    timeZone: TIMEZONE,
+    timeZone: "UTC",
     weekday: "short",
-  }).format(new Date(year, month - 1, day));
+  }).format(date);
   return `${month}月${day}日 (${weekday})`;
 }
 

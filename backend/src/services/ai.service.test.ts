@@ -168,3 +168,44 @@ describe("generateHomeComments", () => {
     assert.ok(Date.now() - startedAt < 100);
   });
 });
+
+describe("Home comments in English", () => {
+  it("has canned English copy for every evaluation", () => {
+    for (const e of ["good", "normal", "needs_improvement"] as const) {
+      const out = homeFallbackComments(e, "en");
+      assert.equal(out.headline[0], "Today the team is");
+      assert.ok(out.headline[1].length > 0);
+      assert.ok(out.aiAdvice.length > 0);
+      assert.ok(!/[ぁ-んァ-ン一-龯]/.test(JSON.stringify(out)));
+    }
+  });
+
+  it("accepts an English headline longer than the Japanese 14-char cap", () => {
+    const out = parseHomeComments(
+      JSON.stringify({ headline: "doing really well", aiAdvice: "In good shape." }),
+      "good",
+      "en",
+    );
+    assert.deepEqual(out.headline, ["Today the team is", "doing really well"]);
+  });
+
+  it("falls back to English copy, not Japanese, on junk output", () => {
+    assert.deepEqual(
+      parseHomeComments("no json here", "normal", "en"),
+      homeFallbackComments("normal", "en"),
+    );
+  });
+
+  it("does not serve one language's cached copy to the other", async () => {
+    __resetHomeCommentCache();
+    const data = { teamScore: 80, teamEvaluation: "good" } as const;
+    const originalError = console.error;
+    console.error = () => {}; // the background refresh can't reach Ollama
+    try {
+      assert.deepEqual(await generateHomeComments(data, "ja"), homeFallbackComments("good", "ja"));
+      assert.deepEqual(await generateHomeComments(data, "en"), homeFallbackComments("good", "en"));
+    } finally {
+      console.error = originalError;
+    }
+  });
+});

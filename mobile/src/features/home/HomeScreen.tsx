@@ -28,6 +28,7 @@ import { CAT_IDLE_FRAMES, CAT_IDLE_FRAME_MS } from "@/constants/characters";
 import HomeNoTeamView from "@/features/home/HomeNoTeamView";
 import NapProposalSheet from "@/features/team/NapProposalSheet";
 import Toast from "@/components/Toast";
+import { useI18n } from "@/i18n/I18nProvider";
 
 /**
  * ホーム（Figma S02-01_Home, node 733:4460）。
@@ -45,6 +46,7 @@ const CAT_SIZE = 252;
 
 export default function HomeScreen() {
   const router = useRouter();
+  const { t } = useI18n();
   const { data, loading, error } = useHomeSummary();
   const { memberStatus: liveMemberStatus } = useRealtimeMembers();
   const { data: restRecommendation } = useRestRecommendation();
@@ -98,19 +100,17 @@ export default function HomeScreen() {
             {/* Greeting */}
             <View style={styles.greeting}>
               <Text style={styles.dateLabel}>
-                {summary?.todayLabel ?? "読み込み中"}
+                {summary?.todayLabel ?? t.common.loading}
               </Text>
               <Text style={styles.headline}>
-                {(summary?.headline ?? ["今日のチームは", "確認中です"]).join(
-                  "\n",
-                )}
+                {(summary?.headline ?? t.home.headlineLoading).join("\n")}
               </Text>
             </View>
 
             {/* チームの状態 — チーム加入時のみ */}
             {hasTeam ? (
               <View style={styles.teamState}>
-                <Text style={styles.caption}>チームの状態</Text>
+                <Text style={styles.caption}>{t.home.teamState}</Text>
                 <View style={styles.scoreRow}>
                   <Text style={styles.scoreValue}>
                     {summary?.teamScore ?? "--"}
@@ -123,7 +123,7 @@ export default function HomeScreen() {
             {/* AIアドバイス — 遷移ボタンではなく、この場に本文が出る枠 */}
             {hasTeam ? (
               <Text style={styles.adviceText}>
-                {summary?.aiAdvice ?? "AIアドバイスを読み込み中"}
+                {summary?.aiAdvice ?? t.home.adviceLoading}
               </Text>
             ) : null}
 
@@ -132,13 +132,13 @@ export default function HomeScreen() {
               <View style={styles.chips}>
                 {hasTeam ? (
                   <StatusPill
-                    label={`${restingCount}人がひとやすみ中`}
+                    label={t.home.resting({ count: restingCount })}
                     icon={<UsersThreeIcon size={16} color={colors.primary} />}
                   />
                 ) : null}
                 {nextFree ? (
                   <StatusPill
-                    label={`${nextFree.start}ごろ休めそう`}
+                    label={t.home.freeAround({ time: nextFree.start })}
                     icon={<TimerIcon size={16} color={colors.primary} />}
                   />
                 ) : null}
@@ -152,26 +152,30 @@ export default function HomeScreen() {
               <View style={styles.restRecommendation}>
                 <View style={styles.restRecommendationText}>
                   <Text style={styles.restRecommendationLabel}>
-                    そろそろ休息がおすすめです
+                    {t.home.restRecommended}
                   </Text>
                   <Text style={styles.restRecommendationTime}>
                     {restRecommendation.recommendedStart}〜
                     {restRecommendation.recommendedEnd}
                   </Text>
-                  <Text style={styles.restRecommendationDetail}>
-                    {restRecommendation.recommendedMinutes}分だけ休んでみませんか？
-                  </Text>
+                  {restRecommendation.recommendedMinutes != null ? (
+                    <Text style={styles.restRecommendationDetail}>
+                      {t.home.restFor({
+                        minutes: restRecommendation.recommendedMinutes,
+                      })}
+                    </Text>
+                  ) : null}
                 </View>
 
                 <Pressable
                   onPress={() => router.push("/rest")}
                   accessibilityRole="button"
-                  accessibilityLabel="仮眠を開始"
+                  accessibilityLabel={t.home.startNap}
                   style={styles.restRecommendationButton}
                 >
                   <MoonStarsIcon size={20} color={colors.primary} />
                   <Text style={styles.restRecommendationButtonText}>
-                    仮眠を開始
+                    {t.home.startNap}
                   </Text>
                 </Pressable>
               </View>
@@ -191,7 +195,7 @@ export default function HomeScreen() {
           <View style={styles.actions}>
             <PillButton
               variant="primary"
-              label="仮眠する"
+              label={t.home.nap}
               onPress={() => router.push("/rest")}
               icon={<MoonStarsIcon size={24} color={colors.white} />}
               elevated={false}
@@ -201,7 +205,7 @@ export default function HomeScreen() {
 
             <PillButton
               variant="outline"
-              label={hasTeam ? "みんなを誘う" : "チームに参加する"}
+              label={hasTeam ? t.home.invite : t.home.joinTeam}
               onPress={
                 hasTeam
                   ? () => setProposalOpen(true)
@@ -226,13 +230,17 @@ export default function HomeScreen() {
         visible={proposalOpen}
         slotNote={
           nextFree
-            ? `${nextFree.start}〜${nextFree.end} ・ ${nextFree.availableMemberCount}人が予定なし`
+            ? t.home.freeSlotNote({
+                start: nextFree.start,
+                end: nextFree.end,
+                count: nextFree.availableMemberCount,
+              })
             : undefined
         }
         onClose={() => setProposalOpen(false)}
         onSent={(minutes) => {
           setProposalOpen(false);
-          setToast(`${minutes}分の仮眠を提案しました`);
+          setToast(t.home.proposalSent({ minutes }));
         }}
       />
       <Toast

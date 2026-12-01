@@ -50,3 +50,16 @@ describe("describeTime", () => {
     );
   });
 });
+
+describe("describeTime (en)", () => {
+  const now = new Date("2026-09-03T12:00:00");
+
+  it("renders English relative labels", () => {
+    const label = (iso: string) => describeTime(new Date(iso), now, "en").timestamp;
+    assert.equal(label("2026-09-03T11:59:30"), "just now");
+    assert.equal(label("2026-09-03T11:38:00"), "22m ago");
+    assert.equal(label("2026-09-03T09:00:00"), "3h ago");
+    assert.equal(label("2026-09-01T12:00:00"), "2d ago");
+    assert.equal(label("2026-08-20T12:00:00"), "8/20/2026");
+  });
+});

@@ -11,6 +11,7 @@ import {
 import { AppState } from "react-native";
 
 import { useAuth } from "@/features/auth/AuthContext";
+import { useI18n } from "@/i18n/I18nProvider";
 import {
   getNotifications,
   markAllNotificationsRead,
@@ -56,6 +57,7 @@ const PUSH_REFRESH_COALESCE_MS = 1500;
  */
 export function NotificationsProvider({ children }: PropsWithChildren) {
   const { status } = useAuth();
+  const { locale } = useI18n();
   const [items, setItems] = useState<NotificationItem[] | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -77,6 +79,15 @@ export function NotificationsProvider({ children }: PropsWithChildren) {
         if (mountedRef.current) setLoading(false);
       });
   }, []);
+
+  // The relative-time labels ("2分前" / "2m ago") are rendered by the
+  // server in the request language — refetch when the user switches.
+  const localeRef = useRef(locale);
+  useEffect(() => {
+    if (localeRef.current === locale) return;
+    localeRef.current = locale;
+    if (status === "signedIn") refresh();
+  }, [locale, status, refresh]);
 
   useEffect(() => {
     mountedRef.current = true;

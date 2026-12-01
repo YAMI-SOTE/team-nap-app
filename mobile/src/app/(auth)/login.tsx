@@ -10,6 +10,7 @@ import { useRouter } from "expo-router";
 
 import { colors } from "@/theme/colors";
 import { useLogin } from "@/hooks/useLogin";
+import { useI18n } from "@/i18n/I18nProvider";
 import EntryBackground from "@/components/EntryBackground";
 import KeyboardDismiss from "@/components/KeyboardDismiss";
 import LabeledInput from "@/components/LabeledInput";
@@ -27,6 +28,7 @@ import Logo from "@/components/Logo";
  */
 export default function LoginScreen() {
   const router = useRouter();
+  const { t } = useI18n();
   const {
     email,
     password,
@@ -66,15 +68,13 @@ export default function LoginScreen() {
             <Logo width={68} color={colors.primary} />
 
             <View style={styles.heading}>
-              <Text style={styles.title}>おかえりなさい</Text>
-              <Text style={styles.subtitle}>
-                メールアドレスでログインしてください
-              </Text>
+              <Text style={styles.title}>{t.login.title}</Text>
+              <Text style={styles.subtitle}>{t.login.subtitle}</Text>
             </View>
 
             <View style={styles.form}>
               <LabeledInput
-                label="メールアドレス"
+                label={t.login.emailLabel}
                 placeholder="example@gmail.com"
                 value={email}
                 onChangeText={setEmail}
@@ -86,8 +86,8 @@ export default function LoginScreen() {
               />
 
               <LabeledInput
-                label="パスワード"
-                placeholder="パスワードを入力"
+                label={t.login.passwordLabel}
+                placeholder={t.login.passwordPlaceholder}
                 value={password}
                 onChangeText={setPassword}
                 revealToggle
@@ -102,13 +102,13 @@ export default function LoginScreen() {
                 accessibilityRole="link"
               >
                 <Text style={styles.forgotLinkText}>
-                  パスワードをお忘れですか？
+                  {t.login.forgotPassword}
                 </Text>
               </TouchableOpacity>
             </View>
 
             <PillButton
-              label="ログイン"
+              label={t.login.submit}
               onPress={handleSubmit}
               loading={isSubmitting}
               disabled={isBusy}
@@ -121,7 +121,7 @@ export default function LoginScreen() {
 
             <PillButton
               variant="outline"
-              label="Googleでログイン"
+              label={t.login.google}
               onPress={handleGoogleSubmit}
               loading={isGoogleSubmitting}
               disabled={isBusy}
@@ -140,12 +140,12 @@ export default function LoginScreen() {
             ) : null}
 
             <View style={styles.signUpRow}>
-              <Text style={styles.signUpText}>アカウントをお持ちでない方は</Text>
+              <Text style={styles.signUpText}>{t.login.noAccount}</Text>
               <TouchableOpacity
                 onPress={() => router.replace("/signup")}
                 disabled={isBusy}
               >
-                <Text style={styles.signUpLink}>新規登録</Text>
+                <Text style={styles.signUpLink}>{t.login.signUp}</Text>
               </TouchableOpacity>
             </View>
           </ScrollView>

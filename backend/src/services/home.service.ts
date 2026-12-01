@@ -9,6 +9,7 @@ import {
 import { teamWeek } from "./team-nap-stats.service.js";
 import { getNextFreeSlot } from "./schedule.service.js";
 import { generateHomeComments } from "./ai.service.js";
+import { DEFAULT_LOCALE, type Locale } from "../i18n/locale.js";
 
 export type HomeSummaryResponse = {
   todayLabel: string;
@@ -52,8 +53,14 @@ function evaluateTeamScore(teamScore: number): TeamEvaluation {
   return "needs_improvement";
 }
 
+const SOLO_HEADLINE: Record<Locale, [string, string]> = {
+  ja: ["今日も", "おつかれさまです"],
+  en: ["Great work", "today"],
+};
+
 export async function getHomeSummary(
   userId: string,
+  locale: Locale = DEFAULT_LOCALE,
 ): Promise<HomeSummaryResponse> {
   const membership = await prisma.teamMembership.findUnique({
     where: { userId },
@@ -63,8 +70,8 @@ export async function getHomeSummary(
   // Returning here also skips the free-slot lookup, which is team-scoped.
   if (membership === null) {
     return {
-      todayLabel: jstTodayLabel(new Date()),
-      headline: ["今日も", "おつかれさまです"],
+      todayLabel: jstTodayLabel(new Date(), locale),
+      headline: SOLO_HEADLINE[locale],
       hasTeam: false,
       teamScore: 0,
       aiAdvice: "",
@@ -97,13 +104,13 @@ export async function getHomeSummary(
   const teamScore = week.teamScore;
   const teamEvaluation = evaluateTeamScore(teamScore);
   // Cached / canned copy — resolves immediately, never blocks on Ollama.
-  const homeComments = await generateHomeComments({
-    teamScore,
-    teamEvaluation,
-  });
+  const homeComments = await generateHomeComments(
+    { teamScore, teamEvaluation },
+    locale,
+  );
 
   return {
-    todayLabel: jstTodayLabel(new Date()),
+    todayLabel: jstTodayLabel(new Date(), locale),
     headline: homeComments.headline,
     hasTeam: true,
     teamScore,

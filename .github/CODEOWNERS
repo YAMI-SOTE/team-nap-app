@@ -1,0 +1,56 @@
+# CODEOWNERS — 担当ごとのファイル編集権限（レビュー権限）
+#
+# ここに書かれた担当者は、該当ファイルを変更する PR のレビュワーに自動で指定される。
+# main のブランチ保護で「Require review from Code Owners」を有効にすると、
+# 担当者の承認なしにはそのファイルの変更をマージできなくなる。
+#
+# 担当者:
+#   @NHashJP        = ハシモト
+#   @WatanabeKanami = 渡辺
+#
+# ルール: 下にある行ほど優先される（後勝ち）。
+
+# ---------------------------------------------------------------------------
+# 既定 — ハシモト
+#   パフォーマンス改善（「何で、こんな重たいの?」）は全体にまたがるため、
+#   担当未定の領域と合わせて既定の担当にしている。
+#   担当未定: Google OAuth / Sleep のスコア改善 / 睡眠の仮眠時間を算出する /
+#             AI関係 / 通知をdeviceで受け取れるようにする
+# ---------------------------------------------------------------------------
+*                                               @NHashJP
+
+# ---------------------------------------------------------------------------
+# 統計の改善 — 渡辺
+# ---------------------------------------------------------------------------
+/mobile/src/features/stats/                     @WatanabeKanami
+/mobile/src/app/(tabs)/stats.tsx                @WatanabeKanami
+/mobile/src/components/StatCard.tsx             @WatanabeKanami
+/mobile/src/components/StatSummary.tsx          @WatanabeKanami
+/mobile/src/components/StatTile.tsx             @WatanabeKanami
+/mobile/src/hooks/useStats.ts                   @WatanabeKanami
+/mobile/src/services/stats.ts                   @WatanabeKanami
+/backend/src/controllers/stats.controller.ts    @WatanabeKanami
+/backend/src/routes/stats.routes.ts             @WatanabeKanami
+/backend/src/services/stats.service.ts          @WatanabeKanami
+/backend/src/services/team-nap-stats.service.ts @WatanabeKanami
+/backend/src/services/team-nap-stats.service.test.ts @WatanabeKanami
+
+# ---------------------------------------------------------------------------
+# 設定の設定（公開範囲）— 渡辺
+# ---------------------------------------------------------------------------
+/mobile/src/features/settings/                  @WatanabeKanami
+/mobile/src/app/(tabs)/settings.tsx             @WatanabeKanami
+/mobile/src/app/settings/                       @WatanabeKanami
+/mobile/src/components/SettingsRow.tsx          @WatanabeKanami
+/mobile/src/components/SettingsSection.tsx      @WatanabeKanami
+/mobile/src/components/SettingsValueRow.tsx     @WatanabeKanami
+/mobile/src/hooks/useNotificationSettings.ts    @WatanabeKanami
+/mobile/src/services/settings.ts                @WatanabeKanami
+/backend/src/controllers/settings.controller.ts @WatanabeKanami
+/backend/src/routes/settings.routes.ts          @WatanabeKanami
+/backend/src/schemas/settings.schema.ts         @WatanabeKanami
+/backend/src/services/settings.service.ts       @WatanabeKanami
+/docs/settings-architecture.md                  @WatanabeKanami
+
+# この CODEOWNERS 自体の変更は両名の確認が必要
+/.github/CODEOWNERS                             @NHashJP @WatanabeKanami

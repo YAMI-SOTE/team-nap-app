@@ -23,7 +23,7 @@ export function currentUserId(req: Request): string {
  */
 export function requireUserId(req: Request): string {
   if (!req.auth?.userId) {
-    throw HttpError.unauthorized("ログインが必要です");
+    throw HttpError.coded(401, "login_required");
   }
   return req.auth.userId;
 }
@@ -31,7 +31,7 @@ export function requireUserId(req: Request): string {
 /** The current session id; only present behind `authenticate`. */
 export function requireSessionId(req: Request): string {
   if (!req.auth?.sessionId) {
-    throw HttpError.unauthorized("ログインが必要です");
+    throw HttpError.coded(401, "login_required");
   }
   return req.auth.sessionId;
 }

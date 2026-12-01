@@ -13,11 +13,21 @@ import SettingsSection from "@/components/SettingsSection";
 import SettingsRow from "@/components/SettingsRow";
 import Toggle from "@/components/Toggle";
 import NotificationBell from "@/components/NotificationBell";
+import SegmentedControl from "@/components/SegmentedControl";
+import { useI18n } from "@/i18n/I18nProvider";
+import type { Locale } from "@/i18n";
+
+// Each language is labelled in itself, so it is findable from either UI.
+const LANGUAGE_OPTIONS: ReadonlyArray<{ key: Locale; label: string }> = [
+  { key: "ja", label: "日本語" },
+  { key: "en", label: "English" },
+];
 
 export default function SettingsScreen() {
   const router = useRouter();
   const { data, loading, error, setNotification } = useNotificationSettings();
   const { signOut } = useAuth();
+  const { t, locale, setLocale } = useI18n();
 
   const [logoutOpen, setLogoutOpen] = useState(false);
 
@@ -40,27 +50,27 @@ export default function SettingsScreen() {
             <NotificationBell />
           </View>
 
-          <SettingsSection title="アカウント">
+          <SettingsSection title={t.settings.sections.account}>
             <SettingsRow
-              label="アカウント情報"
+              label={t.settings.accountInfo}
               onPress={() => router.push("/settings/account")}
             />
             <SettingsRow
-              label="睡眠スケジュール"
+              label={t.settings.sleepSchedule}
               onPress={() => router.push("/settings/sleep-schedule")}
             />
           </SettingsSection>
 
-          <SettingsSection title="連携">
+          <SettingsSection title={t.settings.sections.integrations}>
             <SettingsRow
-              label="カレンダー連携"
+              label={t.settings.calendar}
               onPress={() => router.push("/settings/calendar")}
             />
           </SettingsSection>
 
-          <SettingsSection title="通知">
+          <SettingsSection title={t.settings.sections.notifications}>
             <SettingsRow
-              label="仮眠の提案"
+              label={t.settings.napSuggestion}
               variant="control"
               trailing={
                 <Toggle
@@ -70,7 +80,7 @@ export default function SettingsScreen() {
               }
             />
             <SettingsRow
-              label="仮眠の終了"
+              label={t.settings.napEnd}
               variant="control"
               trailing={
                 <Toggle
@@ -80,7 +90,7 @@ export default function SettingsScreen() {
               }
             />
             <SettingsRow
-              label="チームからの仮眠提案"
+              label={t.settings.teamNapSuggestion}
               variant="control"
               trailing={
                 <Toggle
@@ -92,7 +102,7 @@ export default function SettingsScreen() {
               }
             />
             <SettingsRow
-              label="メンバーからの起床サポート"
+              label={t.settings.wakeSupport}
               variant="control"
               trailing={
                 <Toggle
@@ -103,13 +113,21 @@ export default function SettingsScreen() {
             />
           </SettingsSection>
 
-          <SettingsSection title="チーム">
+          <SettingsSection title={t.settings.sections.language}>
+            <SegmentedControl
+              options={LANGUAGE_OPTIONS}
+              value={locale}
+              onChange={setLocale}
+            />
+          </SettingsSection>
+
+          <SettingsSection title={t.settings.sections.team}>
             <SettingsRow
-              label="チーム設定"
+              label={t.settings.teamSettings}
               onPress={() => router.push("/settings/team")}
             />
             <SettingsRow
-              label="ログアウト"
+              label={t.settings.logout}
               danger
               onPress={() => setLogoutOpen(true)}
             />
@@ -124,10 +142,10 @@ export default function SettingsScreen() {
 
       <ConfirmDialog
         visible={logoutOpen}
-        title="ログアウトしますか？"
-        message="このデバイスのセッションを終了します。もう一度ログインが必要になります。"
-        confirmLabel="ログアウト"
-        confirmAgainLabel="本当にログアウトする"
+        title={t.settings.logoutDialog.title}
+        message={t.settings.logoutDialog.message}
+        confirmLabel={t.settings.logoutDialog.confirm}
+        confirmAgainLabel={t.settings.logoutDialog.confirmAgain}
         doubleConfirm
         onConfirm={confirmLogout}
         onCancel={() => setLogoutOpen(false)}

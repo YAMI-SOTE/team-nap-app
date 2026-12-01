@@ -1,6 +1,7 @@
 import { prisma } from "../lib/prisma.js";
 import { sendToUser } from "../realtime/hub.js";
 import { sendPushToUser } from "./push.service.js";
+import type { Locale } from "../i18n/locale.js";
 
 type NotificationKind =
   | "welcome"
@@ -60,21 +61,34 @@ function localISODate(date: Date): string {
 }
 
 /**
- * The "2分前" label + which section the item belongs to, both from
+ * The relative-time label + which section the item belongs to, both from
  * `createdAt`. Pure — exported for tests.
+ *   ja → "たった今" / "2分前" / "3時間前" / "4日前" / "2026/11/1"
+ *   en → "just now" / "2m ago" / "3h ago" / "4d ago" / "11/1/2026"
  */
 export function describeTime(
   createdAt: Date,
   now: Date = new Date(),
+  locale: Locale = "ja",
 ): { timestamp: string; group: "today" | "earlier" } {
   const diff = Math.max(0, now.getTime() - createdAt.getTime());
+  const y = createdAt.getFullYear();
+  const m = createdAt.getMonth() + 1;
+  const d = createdAt.getDate();
+  const en = locale === "en";
+
   let timestamp: string;
-  if (diff < MINUTE) timestamp = "たった今";
-  else if (diff < HOUR) timestamp = `${Math.floor(diff / MINUTE)}分前`;
-  else if (diff < DAY) timestamp = `${Math.floor(diff / HOUR)}時間前`;
-  else if (diff < 7 * DAY) timestamp = `${Math.floor(diff / DAY)}日前`;
-  else
-    timestamp = `${createdAt.getFullYear()}/${createdAt.getMonth() + 1}/${createdAt.getDate()}`;
+  if (diff < MINUTE) timestamp = en ? "just now" : "たった今";
+  else if (diff < HOUR) {
+    const n = Math.floor(diff / MINUTE);
+    timestamp = en ? `${n}m ago` : `${n}分前`;
+  } else if (diff < DAY) {
+    const n = Math.floor(diff / HOUR);
+    timestamp = en ? `${n}h ago` : `${n}時間前`;
+  } else if (diff < 7 * DAY) {
+    const n = Math.floor(diff / DAY);
+    timestamp = en ? `${n}d ago` : `${n}日前`;
+  } else timestamp = en ? `${m}/${d}/${y}` : `${y}/${m}/${d}`;
 
   const group =
     localISODate(createdAt) === localISODate(now) ? "today" : "earlier";
@@ -90,8 +104,8 @@ type Row = {
   createdAt: Date;
 };
 
-function toItem(row: Row, now: Date): NotificationItem {
-  const { timestamp, group } = describeTime(row.createdAt, now);
+function toItem(row: Row, now: Date, locale: Locale): NotificationItem {
+  const { timestamp, group } = describeTime(row.createdAt, now, locale);
   return {
     id: row.id,
     kind: row.kind as NotificationKind,
@@ -124,6 +138,7 @@ async function ensureWelcome(userId: string): Promise<void> {
 
 export async function listNotifications(
   userId: string,
+  locale: Locale = "ja",
 ): Promise<NotificationItem[]> {
   await ensureWelcome(userId);
   const rows = await prisma.notification.findMany({
@@ -131,7 +146,7 @@ export async function listNotifications(
     orderBy: { createdAt: "desc" },
   });
   const now = new Date();
-  return rows.map((r) => toItem(r, now));
+  return rows.map((r) => toItem(r, now, locale));
 }
 
 /** Append a notification to `userId`'s feed (and push it to their devices). */
@@ -155,7 +170,11 @@ export async function addNotification(
   const row = await prisma.notification.create({
     data: { userId, kind: input.kind, title: input.title, body: input.body },
   });
-  const item = toItem(row, new Date());
+  // Pushed to the *recipient* over WS outside any request of theirs, so
+  // there is no Accept-Language to go by. Needs a persisted `User.locale`
+  // (not in this sample) — until then the live frame is Japanese, and the
+  // next feed fetch re-renders the label in the client's language.
+  const item = toItem(row, new Date(), "ja");
 
   // Deliver over the open socket first: it is instant, needs no push
   // permission, and is the only path that works on web at all.
@@ -177,6 +196,7 @@ export async function addNotification(
 export async function markNotificationRead(
   userId: string,
   id: string,
+  locale: Locale = "ja",
 ): Promise<NotificationItem[]> {
   // Scoped to userId so another user's id is a silent no-op, matching the
   // previous in-memory behaviour.
@@ -184,16 +204,17 @@ export async function markNotificationRead(
     where: { id, userId, readAt: null },
     data: { readAt: new Date() },
   });
-  return listNotifications(userId);
+  return listNotifications(userId, locale);
 }
 
 export async function markAllNotificationsRead(
   userId: string,
+  locale: Locale = "ja",
 ): Promise<NotificationItem[]> {
   await ensureWelcome(userId);
   await prisma.notification.updateMany({
     where: { userId, readAt: null },
     data: { readAt: new Date() },
   });
-  return listNotifications(userId);
+  return listNotifications(userId, locale);
 }

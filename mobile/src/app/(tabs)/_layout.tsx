@@ -3,6 +3,7 @@ import { Platform } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { colors } from "@/theme/colors";
+import { useI18n } from "@/i18n/I18nProvider";
 import {
   CalendarIcon,
   ChartBarIcon,
@@ -28,6 +29,7 @@ export default function TabsLayout() {
   // Add the device's bottom inset ourselves (0 on web / most Android) so
   // react-navigation doesn't also add it and push the labels off-screen.
   const insets = useSafeAreaInsets();
+  const { t } = useI18n();
 
   return (
     <Tabs
@@ -66,7 +68,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="home"
         options={{
-          title: "ホーム",
+          title: t.tabs.home,
           tabBarIcon: ({ color, size }) => (
             <HouseIcon color={color} size={size} />
           ),
@@ -76,7 +78,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="schedule"
         options={{
-          title: "スケジュール",
+          title: t.tabs.schedule,
           tabBarIcon: ({ color, size }) => (
             <CalendarIcon color={color} size={size} />
           ),
@@ -86,7 +88,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="team"
         options={{
-          title: "チーム",
+          title: t.tabs.team,
           tabBarIcon: ({ color, size }) => (
             <UsersThreeIcon color={color} size={size} />
           ),
@@ -96,7 +98,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="stats"
         options={{
-          title: "統計",
+          title: t.tabs.stats,
           tabBarIcon: ({ color, size }) => (
             <ChartBarIcon color={color} size={size} />
           ),
@@ -106,7 +108,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="settings"
         options={{
-          title: "設定",
+          title: t.tabs.settings,
           tabBarIcon: ({ color, size }) => (
             <GearIcon color={color} size={size} />
           ),

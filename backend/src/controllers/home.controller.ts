@@ -10,7 +10,7 @@ export async function getHomeSummaryController(
   req: Request,
   res: Response,
 ) {
-  const summary = await getHomeSummary(requireUserId(req));
+  const summary = await getHomeSummary(requireUserId(req), req.locale);
   res.status(200).json(summary);
 }
 

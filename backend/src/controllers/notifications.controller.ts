@@ -13,7 +13,7 @@ import {
 } from "../services/push.service.js";
 
 export async function getNotificationsController(req: Request, res: Response) {
-  res.status(200).json(await listNotifications(requireUserId(req)));
+  res.status(200).json(await listNotifications(requireUserId(req), req.locale));
 }
 
 export async function markNotificationReadController(
@@ -22,14 +22,22 @@ export async function markNotificationReadController(
 ) {
   res
     .status(200)
-    .json(await markNotificationRead(requireUserId(req), firstParam(req, "id")));
+    .json(
+      await markNotificationRead(
+        requireUserId(req),
+        firstParam(req, "id"),
+        req.locale,
+      ),
+    );
 }
 
 export async function markAllNotificationsReadController(
   req: Request,
   res: Response,
 ) {
-  res.status(200).json(await markAllNotificationsRead(requireUserId(req)));
+  res
+    .status(200)
+    .json(await markAllNotificationsRead(requireUserId(req), req.locale));
 }
 
 /** Register / refresh this device's Expo push token. */

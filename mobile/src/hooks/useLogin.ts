@@ -6,6 +6,7 @@ import {
   LoginResult,
 } from "../services/authService";
 import { useAuth } from "@/features/auth/AuthContext";
+import { useI18n } from "@/i18n/I18nProvider";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -27,6 +28,7 @@ type UseLoginResult = {
  */
 export function useLogin(): UseLoginResult {
   const { signIn } = useAuth();
+  const { t } = useI18n();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -34,10 +36,9 @@ export function useLogin(): UseLoginResult {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const validate = (): string | null => {
-    if (!email.trim()) return "メールアドレスを入力してください";
-    if (!EMAIL_REGEX.test(email))
-      return "メールアドレスの形式が正しくありません";
-    if (!password) return "パスワードを入力してください";
+    if (!email.trim()) return t.login.errors.emailRequired;
+    if (!EMAIL_REGEX.test(email)) return t.login.errors.emailInvalid;
+    if (!password) return t.login.errors.passwordRequired;
     return null;
   };
 
@@ -56,7 +57,7 @@ export function useLogin(): UseLoginResult {
       return result;
     } catch (error) {
       const message =
-        error instanceof AuthError ? error.message : "通信エラーが発生しました";
+        error instanceof AuthError ? error.message : t.common.networkError;
       setErrorMessage(message);
       return null;
     } finally {
@@ -73,7 +74,7 @@ export function useLogin(): UseLoginResult {
       return result;
     } catch (error) {
       const message =
-        error instanceof AuthError ? error.message : "通信エラーが発生しました";
+        error instanceof AuthError ? error.message : t.common.networkError;
       setErrorMessage(message);
       return null;
     } finally {

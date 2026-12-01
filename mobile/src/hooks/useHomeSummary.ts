@@ -5,6 +5,7 @@ import {
   getHomeSummary,
 } from "@/services/home";
 import { useAuth } from "@/features/auth/AuthContext";
+import { useI18n } from "@/i18n/I18nProvider";
 
 import type {
   HomeMemberStatusResponse,
@@ -18,6 +19,9 @@ type HomeScreenData = {
 
 export function useHomeSummary() {
   const { status } = useAuth();
+  // The date label and AI copy come from the server in the request
+  // language, so a language switch has to refetch them.
+  const { locale, t } = useI18n();
   const [data, setData] = useState<HomeScreenData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -49,7 +53,7 @@ export function useHomeSummary() {
           return;
         }
 
-        setError(err instanceof Error ? err.message : "エラーが発生しました");
+        setError(err instanceof Error ? err.message : t.common.genericError);
       } finally {
         if (active) {
           setLoading(false);
@@ -62,7 +66,9 @@ export function useHomeSummary() {
     return () => {
       active = false;
     };
-  }, [status]);
+    // `t` changes only with `locale`.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [status, locale]);
 
   return {
     data,

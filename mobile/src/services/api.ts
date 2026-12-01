@@ -1,4 +1,5 @@
 import { config } from "@/constants/config";
+import { getLocale, strings } from "@/i18n";
 
 /**
  * Bearer token for authenticated requests. `AuthContext` keeps this in
@@ -23,11 +24,14 @@ export class ApiError extends Error {
   status: number;
   /** The server's `details` payload, when it sent one (zod field errors). */
   details?: unknown;
-  constructor(status: number, message: string, details?: unknown) {
+  /** Stable error code (e.g. "invalid_credentials"), when the server sent one. */
+  code?: string;
+  constructor(status: number, message: string, details?: unknown, code?: string) {
     super(message);
     this.name = "ApiError";
     this.status = status;
     this.details = details;
+    this.code = code;
   }
 }
 
@@ -71,6 +75,8 @@ async function request<T>(
 
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
+    // The server answers labels, AI copy and errors in this language.
+    "Accept-Language": getLocale(),
     ...(options.headers as Record<string, string> | undefined),
   };
   const sentBearer = Boolean(authToken);
@@ -86,7 +92,7 @@ async function request<T>(
     });
   } catch {
     // fetch rejects (no status) when the request never reached the server.
-    throw new ApiError(0, "サーバーに接続できません");
+    throw new ApiError(0, strings().common.cannotReachServer);
   }
 
   // Only a 401 on a request we actually authenticated means "your session
@@ -98,17 +104,19 @@ async function request<T>(
   }
 
   if (!response.ok) {
-    let message = "通信に失敗しました（" + response.status + "）";
+    let message = strings().common.requestFailed({ status: response.status });
     let details: unknown;
+    let code: string | undefined;
     try {
       const body = await response.json();
       if (body?.error) message = body.error;
       details = (body as { details?: unknown } | null)?.details;
+      code = typeof body?.code === "string" ? body.code : undefined;
       message = bestMessage(message, body);
     } catch {
       // no JSON body
     }
-    throw new ApiError(response.status, message, details);
+    throw new ApiError(response.status, message, details, code);
   }
 
   if (response.status === 204) {

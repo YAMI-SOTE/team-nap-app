@@ -16,7 +16,7 @@ import { touchLastSeen } from "../services/team-presence.service.js";
 export const authenticate: RequestHandler = async (req, _res, next) => {
   const token = bearerToken(req.header("authorization"));
   if (!token) {
-    next(HttpError.unauthorized("ログインが必要です"));
+    next(HttpError.coded(401, "login_required"));
     return;
   }
 
@@ -28,10 +28,9 @@ export const authenticate: RequestHandler = async (req, _res, next) => {
     // being removed. It is never another device taking over: a second
     // login is refused rather than displacing this one (`createSession`).
     next(
-      HttpError.unauthorized(
-        result.reason === "revoked"
-          ? "このセッションは無効になっています。もう一度ログインしてください"
-          : "セッションが無効または期限切れです",
+      HttpError.coded(
+        401,
+        result.reason === "revoked" ? "session_revoked" : "session_expired",
       ),
     );
     return;

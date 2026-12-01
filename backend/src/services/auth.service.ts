@@ -63,7 +63,7 @@ export async function signUp(
     // password). Let that user claim the account by setting a password;
     // otherwise the email is genuinely taken.
     if (existing.passwordHash) {
-      throw HttpError.conflict("このメールアドレスは既に登録されています");
+      throw HttpError.coded(409, "email_taken");
     }
     await prisma.user.update({
       where: { id: existing.id },
@@ -88,7 +88,7 @@ export async function getPublicUser(userId: string): Promise<PublicUser> {
     include: { onboarding: { select: { completedAt: true } } },
   });
   if (!user) {
-    throw HttpError.unauthorized("アカウントが存在しません");
+    throw HttpError.coded(401, "account_not_found");
   }
   return toPublicUser(user);
 }
@@ -109,7 +109,7 @@ export async function updateProfile(
     const email = normalizeEmail(input.email);
     const clash = await prisma.user.findUnique({ where: { email } });
     if (clash && clash.id !== userId) {
-      throw HttpError.conflict("このメールアドレスは既に登録されています");
+      throw HttpError.coded(409, "email_taken");
     }
     data.email = email;
   }
@@ -140,7 +140,7 @@ export async function getDebugInfo(userId: string) {
     }),
     prisma.session.count({ where: { userId, revokedAt: null } }),
   ]);
-  if (!user) throw HttpError.unauthorized("アカウントが存在しません");
+  if (!user) throw HttpError.coded(401, "account_not_found");
   return {
     user: toPublicUser(user),
     passwordHash: user.passwordHash,
@@ -156,7 +156,7 @@ export async function getDebugInfo(userId: string) {
  */
 export async function deleteAccount(userId: string): Promise<void> {
   const user = await prisma.user.findUnique({ where: { id: userId } });
-  if (!user) throw HttpError.unauthorized("アカウントが存在しません");
+  if (!user) throw HttpError.coded(401, "account_not_found");
   await leaveTeam(userId);
   await prisma.user.delete({ where: { id: userId } });
 }
@@ -173,7 +173,7 @@ export async function changePassword(
 ): Promise<{ revokedOtherSessions: number }> {
   const user = await prisma.user.findUnique({ where: { id: userId } });
   if (!user || !(await verifyPassword(currentPassword, user.passwordHash))) {
-    throw HttpError.badRequest("現在のパスワードが正しくありません");
+    throw HttpError.coded(400, "wrong_current_password");
   }
 
   await prisma.user.update({
@@ -201,7 +201,7 @@ export async function login(
     user?.passwordHash ?? "scrypt$00$00",
   );
   if (!user || !ok) {
-    throw HttpError.unauthorized("メールアドレスまたはパスワードが正しくありません");
+    throw HttpError.coded(401, "invalid_credentials");
   }
 
   const { token } = await createSession(user.id, userAgent);

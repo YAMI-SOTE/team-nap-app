@@ -8,6 +8,7 @@ import {
 
 import { notifyFrontendBoot } from "@/services/appBoot";
 import { AuthProvider, useAuth } from "@/features/auth/AuthContext";
+import { I18nProvider } from "@/i18n/I18nProvider";
 import { NotificationsProvider } from "@/features/notifications/NotificationsProvider";
 import { RealtimeProvider } from "@/features/realtime/RealtimeProvider";
 import { useProtectedRoute } from "@/hooks/useProtectedRoute";
@@ -61,16 +62,19 @@ export default function RootLayout() {
 
   return (
     <SafeAreaProvider initialMetrics={initialWindowMetrics}>
-      <AuthProvider>
-        <RealtimeProvider>
-          <NotificationsProvider>
-            {/* Centres the phone-width column in a desktop browser; no-op on native. */}
-            <WebFrame>
-              <RootNavigator />
-            </WebFrame>
-          </NotificationsProvider>
-        </RealtimeProvider>
-      </AuthProvider>
+      {/* Outermost app provider: every screen and the API client read the language. */}
+      <I18nProvider>
+        <AuthProvider>
+          <RealtimeProvider>
+            <NotificationsProvider>
+              {/* Centres the phone-width column in a desktop browser; no-op on native. */}
+              <WebFrame>
+                <RootNavigator />
+              </WebFrame>
+            </NotificationsProvider>
+          </RealtimeProvider>
+        </AuthProvider>
+      </I18nProvider>
     </SafeAreaProvider>
   );
 }

@@ -1,4 +1,5 @@
 import { env } from "../config/env.js";
+import { DEFAULT_LOCALE, type Locale } from "../i18n/locale.js";
 
 const OLLAMA_URL = env.OLLAMA_URL;
 const OLLAMA_MODEL = env.OLLAMA_MODEL;
@@ -289,25 +290,59 @@ export type HomeAiComments = {
   aiAdvice: string;
 };
 
-const HOME_FALLBACK_HEADLINE: Record<HomeAiData["teamEvaluation"], string> = {
-  good: "いい調子です",
-  normal: "まずまずです",
-  needs_improvement: "もうひと息です",
+type TeamEvaluation = HomeAiData["teamEvaluation"];
+
+/** First line of the two-line Home headline; the model only writes line 2. */
+const HOME_HEADLINE_PREFIX: Record<Locale, string> = {
+  ja: "今日のチームは",
+  en: "Today the team is",
 };
 
-const HOME_FALLBACK_ADVICE: Record<HomeAiData["teamEvaluation"], string> = {
-  good: "チーム全体として良い状態です。",
-  normal: "チーム全体として標準的な状態です。",
-  needs_improvement: "チーム全体として改善の余地があります。",
+/**
+ * Max length of the model-written headline line. Japanese counts
+ * characters (the prompt asks for ~8, hard cap 14); English words are
+ * longer per idea, so it gets its own budget — reusing 14 would reject
+ * almost every English answer and silently serve canned copy.
+ */
+const HOME_HEADLINE_MAX: Record<Locale, number> = { ja: 14, en: 28 };
+
+const HOME_FALLBACK_HEADLINE: Record<Locale, Record<TeamEvaluation, string>> = {
+  ja: {
+    good: "いい調子です",
+    normal: "まずまずです",
+    needs_improvement: "もうひと息です",
+  },
+  en: {
+    good: "doing great",
+    normal: "doing okay",
+    needs_improvement: "almost there",
+  },
+};
+
+const HOME_FALLBACK_ADVICE: Record<Locale, Record<TeamEvaluation, string>> = {
+  ja: {
+    good: "チーム全体として良い状態です。",
+    normal: "チーム全体として標準的な状態です。",
+    needs_improvement: "チーム全体として改善の余地があります。",
+  },
+  en: {
+    good: "The team as a whole is in good shape.",
+    normal: "The team as a whole is in a typical state.",
+    needs_improvement: "The team as a whole has some room to improve.",
+  },
 };
 
 /** Canned Home copy — always correct, just not bespoke. */
 export function homeFallbackComments(
-  teamEvaluation: HomeAiData["teamEvaluation"],
+  teamEvaluation: TeamEvaluation,
+  locale: Locale = DEFAULT_LOCALE,
 ): HomeAiComments {
   return {
-    headline: ["今日のチームは", HOME_FALLBACK_HEADLINE[teamEvaluation]],
-    aiAdvice: HOME_FALLBACK_ADVICE[teamEvaluation],
+    headline: [
+      HOME_HEADLINE_PREFIX[locale],
+      HOME_FALLBACK_HEADLINE[locale][teamEvaluation],
+    ],
+    aiAdvice: HOME_FALLBACK_ADVICE[locale][teamEvaluation],
   };
 }
 
@@ -316,15 +351,21 @@ type CachedHomeComments = { comments: HomeAiComments; expiresAt: number };
 /**
  * The Home copy is only allowed to rephrase `teamEvaluation` (the prompt
  * forbids reading anything into the raw score), so there are exactly three
- * distinct answers for the whole deployment — worth keeping instead of
+ * distinct answers per language for the whole deployment — worth keeping instead of
  * regenerating per user, per load.
  */
-const homeCommentCache = new Map<
-  HomeAiData["teamEvaluation"],
-  CachedHomeComments
->();
-/** One in-flight generation per evaluation, so a burst can't stampede Ollama. */
-const homeCommentInFlight = new Set<HomeAiData["teamEvaluation"]>();
+const homeCommentCache = new Map<HomeCacheKey, CachedHomeComments>();
+/** One in-flight generation per key, so a burst can't stampede Ollama. */
+const homeCommentInFlight = new Set<HomeCacheKey>();
+
+/**
+ * The copy depends on the language as well as the evaluation — keying on
+ * the evaluation alone would hand English users a cached Japanese line.
+ */
+type HomeCacheKey = `${Locale}:${TeamEvaluation}`;
+function homeCacheKey(evaluation: TeamEvaluation, locale: Locale): HomeCacheKey {
+  return `${locale}:${evaluation}`;
+}
 
 /** Test seam — drops the cached copy so a case starts from a cold cache. */
 export function __resetHomeCommentCache(): void {
@@ -344,16 +385,17 @@ export function __resetHomeCommentCache(): void {
  */
 export async function generateHomeComments(
   data: HomeAiData,
+  locale: Locale = DEFAULT_LOCALE,
 ): Promise<HomeAiComments> {
-  const cached = homeCommentCache.get(data.teamEvaluation);
+  const cached = homeCommentCache.get(homeCacheKey(data.teamEvaluation, locale));
 
   // Stale is still better than canned, so serve it and refresh behind the
   // response rather than holding Home open for a regeneration.
   if (!cached || cached.expiresAt <= Date.now()) {
-    void refreshHomeComments(data);
+    void refreshHomeComments(data, locale);
   }
 
-  return cached?.comments ?? homeFallbackComments(data.teamEvaluation);
+  return cached?.comments ?? homeFallbackComments(data.teamEvaluation, locale);
 }
 
 /**
@@ -362,14 +404,18 @@ export async function generateHomeComments(
  * real line for the *next* load instead of timing out into canned copy on
  * every load. Never rejects.
  */
-async function refreshHomeComments(data: HomeAiData): Promise<void> {
-  if (homeCommentInFlight.has(data.teamEvaluation)) return;
-  homeCommentInFlight.add(data.teamEvaluation);
+async function refreshHomeComments(
+  data: HomeAiData,
+  locale: Locale,
+): Promise<void> {
+  const key = homeCacheKey(data.teamEvaluation, locale);
+  if (homeCommentInFlight.has(key)) return;
+  homeCommentInFlight.add(key);
 
   try {
-    const response = await callGemma(homePrompt(data));
-    const comments = parseHomeComments(response, data.teamEvaluation);
-    homeCommentCache.set(data.teamEvaluation, {
+    const response = await callGemma(homePrompt(data, locale));
+    const comments = parseHomeComments(response, data.teamEvaluation, locale);
+    homeCommentCache.set(key, {
       comments,
       expiresAt: Date.now() + HOME_COMMENT_TTL_MS,
     });
@@ -378,7 +424,7 @@ async function refreshHomeComments(data: HomeAiData): Promise<void> {
     // copy and we simply try again on the next request.
     console.error("Home AI comment refresh failed:", error);
   } finally {
-    homeCommentInFlight.delete(data.teamEvaluation);
+    homeCommentInFlight.delete(key);
   }
 }
 
@@ -388,19 +434,20 @@ async function refreshHomeComments(data: HomeAiData): Promise<void> {
  */
 export function parseHomeComments(
   response: string,
-  teamEvaluation: HomeAiData["teamEvaluation"],
+  teamEvaluation: TeamEvaluation,
+  locale: Locale = DEFAULT_LOCALE,
 ): HomeAiComments {
   const jsonStart = response.indexOf("{");
   const jsonEnd = response.lastIndexOf("}");
   if (jsonStart === -1 || jsonEnd < jsonStart) {
-    return homeFallbackComments(teamEvaluation);
+    return homeFallbackComments(teamEvaluation, locale);
   }
 
   let parsed: { headline?: unknown; aiAdvice?: unknown };
   try {
     parsed = JSON.parse(response.slice(jsonStart, jsonEnd + 1)) as typeof parsed;
   } catch {
-    return homeFallbackComments(teamEvaluation);
+    return homeFallbackComments(teamEvaluation, locale);
   }
 
   const headline =
@@ -408,19 +455,91 @@ export function parseHomeComments(
   const aiAdvice =
     typeof parsed.aiAdvice === "string" ? parsed.aiAdvice.trim() : "";
   if (!headline || !aiAdvice) {
-    return homeFallbackComments(teamEvaluation);
+    return homeFallbackComments(teamEvaluation, locale);
   }
 
   return {
     headline: [
-      "今日のチームは",
-      headline.length <= 14 ? headline : HOME_FALLBACK_HEADLINE[teamEvaluation],
+      HOME_HEADLINE_PREFIX[locale],
+      headline.length <= HOME_HEADLINE_MAX[locale]
+        ? headline
+        : HOME_FALLBACK_HEADLINE[locale][teamEvaluation],
     ],
     aiAdvice,
   };
 }
 
-function homePrompt(data: HomeAiData): string {
+function homePrompt(data: HomeAiData, locale: Locale): string {
+  return locale === "en" ? homePromptEn(data) : homePromptJa(data);
+}
+
+/**
+ * English counterpart of `homePromptJa` — same rules, rewritten rather
+ * than translated word for word, with English length limits. The output
+ * line is shown after "Today the team is", so it must read as a
+ * continuation ("doing great"), not a full sentence.
+ */
+function homePromptEn(data: HomeAiData): string {
+  return `
+You write two short pieces of copy for the HOME screen of a rest-support app.
+
+1. headline
+A very short phrase describing the whole team's state. It is displayed
+right after the words "Today the team is", so it must complete that
+sentence (e.g. "doing great").
+
+2. aiAdvice
+One sentence that explains the headline in a little more detail.
+
+The backend has already evaluated the team. Do NOT make your own
+evaluation — just put teamEvaluation into natural English.
+
+[Most important rules]
+- Do not change the meaning of teamEvaluation
+- Do not judge good or bad from teamScore yourself
+- Do not guess anything that is not in teamEvaluation
+- Do not guess the number of members, their behaviour or how they rest
+- Do not suggest specific rest durations or methods
+- No medical diagnoses or claims about effects
+- headline and aiAdvice must not contradict each other
+- Avoid telling the reader what to do ("let's…", "please…", "you should…")
+
+[Meaning of teamEvaluation]
+good = the team as a whole is in good shape
+normal = the team as a whole is in a typical state
+needs_improvement = the team as a whole has room to improve
+
+[Output rules]
+Reply with ONLY this JSON — no preface, explanation, Markdown or code block.
+
+{
+  "headline": "short phrase",
+  "aiAdvice": "one supporting sentence"
+}
+
+headline:
+- 2 to 4 words, at most ${HOME_HEADLINE_MAX.en} characters
+- lowercase, no trailing period
+- must read naturally after "Today the team is"
+- examples:
+  good → "doing great"
+  normal → "doing okay"
+  needs_improvement → "almost there"
+
+aiAdvice:
+- one calm sentence, at most 80 characters
+- add no new information or evaluation
+- examples:
+  good → "The team as a whole is in good shape."
+  normal → "The team as a whole is in a typical state."
+  needs_improvement → "The team as a whole has some room to improve."
+
+[Input data]
+${JSON.stringify(data, null, 2)}
+`;
+}
+
+function homePromptJa(data: HomeAiData): string {
   return `
 あなたは休息支援アプリのHOME画面に表示する
 短いコメントの文章作成を担当します。
