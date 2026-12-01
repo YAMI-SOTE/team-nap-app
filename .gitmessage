@@ -1,0 +1,16 @@
+
+# ↑ 1 行目に「<種類>: <要約>」を書く。例: fix: タイマーが止まらない問題を修正
+#
+# 種類（どれか 1 つ）:
+#   feat      新機能・画面の追加や変更
+#   fix       バグ修正
+#   perf      パフォーマンス改善
+#   refactor  動作を変えないコード整理
+#   docs      ドキュメントの変更
+#   build     ビルド・依存関係（EAS、app.json、package.json、Dockerfile）
+#   ci        CI/CD（GitHub Actions、デプロイ設定・スクリプト）
+#   revert    以前のコミットの取り消し
+#   chore     その他（.gitignore、PR テンプレートなどの GitHub 設定）
+#
+# 2 行目は空ける。3 行目以降に詳細（任意）。
+# 「#」で始まる行はコミットメッセージに含まれないコメント。
