@@ -30,7 +30,7 @@ curl https://<API_DOMAIN>/api/v1/health     # -> {"status":"ok",...}
 ```
 
 Full walkthrough (DNS, firewall, verification, teardown, security notes):
-[`docs/split-deployment.md` §2 案 C](../docs/split-deployment.md).
+[`docs/deployment/split-deployment.md` §2 案 C](../docs/deployment/split-deployment.md).
 
 ## Prerequisites
 
@@ -44,7 +44,11 @@ Full walkthrough (DNS, firewall, verification, teardown, security notes):
   `"11434:11434"` → `"127.0.0.1:11434:11434"`, and remove the backend
   `"3000:3000"` mapping.
 
-## Teardown after judging
+## Taking a temporary deployment down
+
+Only for a short-lived demo / staging server. **Never run this on production.**
+Before going live, work through the production checklist in
+[`docs/deployment/split-deployment.md`](../docs/deployment/split-deployment.md) §2 C-6.
 
 ```bash
 docker compose -f compose.yaml -f deploy/compose.prod.yaml down

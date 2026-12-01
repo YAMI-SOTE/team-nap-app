@@ -2,7 +2,7 @@
 
 認証・オンボーディング・チーム機能をひと通り手で確認するための手順。
 アカウント / スケジュールの一覧は [test-account.md](./test-account.md)、
-セットアップ全般は [setup.md](./setup.md) を参照。
+セットアップ全般は [setup.md](../development/setup.md) を参照。
 
 ---
 
@@ -109,7 +109,7 @@ curl -s http://localhost:3000/api/v1/auth/debug -H "authorization: Bearer $TOKEN
 
 **通知フィードが見えること**: ログイン直後にお知らせ（ベル）を開くと、先頭に
 ウェルカム通知「TEAM NAPにようこそ、仮眠をとりませんか?」が出ます。ベルには
-未読ドットが付きます。フィードは Postgres 永続化（[notifications.md](./notifications.md)）
+未読ドットが付きます。フィードは Postgres 永続化（[notifications.md](../design/notifications.md)）
 なので、サーバを再起動しても残ります。
 
 ---
@@ -210,19 +210,20 @@ curl -s -XPUT $B/teams/me/status -H "authorization: Bearer $HANA" \
   `NapRecord` を作成し `aiAdvice` を生成・保存 → ふりかえり画面で表示。履歴 / 統計の
   各行の矢印から `GET /naps/:id` で後から読み直せる（セクション 6 / 6a）。
   `aiAdvice` は Ollama（Gemma）で生成し、失敗時は `buildAdvice()` のルールベースに
-  フォールバック（[ai-development.md](./ai-development.md)）。
+  フォールバック（[ai-development.md](../design/ai-development.md)）。
 - **スケジュール（`CalendarEvent`、ユーザーごとに Postgres 永続化）**: 予定の
   追加 / 編集 / 削除、当日ビュー、空き時間計算（休息提案・ホームの「次の空き時間」）。
-  Google カレンダー連携は OAuth なしで、「今すぐ同期」がサンプル 1 週間分を
-  自分の `CalendarEvent` に取り込む（`externalId` で洗い替え）。「連携を解除」で
-  Google 由来の予定のみ削除（セクション 3.12〜3.15 / 6.3a）。
+  Google カレンダー連携は実 OAuth（[google-integration.md](../design/google-integration.md)）。
+  Google 未連携のときだけ「今すぐ同期」がサンプル 1 週間分を取り込む（デモ用。
+  本番では無効化予定）。「連携を解除」で Google 由来の予定のみ削除
+  （セクション 3.12〜3.15 / 6.3a）。
+- **Google ログイン**（要 Google Cloud Console 設定）。
+- **在席の「オフライン」**: socket 接続と `lastSeenAt` から 作業中 / 仮眠中 / オフライン を導出。
 
 ### ⚠️ 未実装 — テスト対象外
 
 - **休息提案の履歴 / 受諾フラグ**（`RestRecommendation`）は未実装。判定
   （`POST /rest/decision`）は動くが、提案したこと自体は保存されない。
-- 在席の本当の "offline"（現状は `online` / `resting` のみ）。
-- Google ログイン（カレンダー連携はサンプル取り込み）。
 
 ---
 

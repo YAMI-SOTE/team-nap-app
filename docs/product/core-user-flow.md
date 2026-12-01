@@ -1,7 +1,7 @@
 # コアユーザーフロー（ドラフト）
 
 > **ステータス: ドラフト。** 2026-09-20 時点の実装（main）から起こした画面遷移図。
-> 要件は [requirements.md](./requirements.md)、構成は [architecture.md](./architecture.md)。
+> 要件は [requirements.md](./requirements.md)、構成は [architecture.md](../design/architecture.md)。
 > 各ステップの「API」列は実際に呼ばれるエンドポイント（すべて `/api/v1` 配下、
 > `/health` と `/auth/{signup,login,password-reset/*}` 以外は Bearer 必須）。
 
@@ -313,7 +313,7 @@ STEP 5  REST_RECOMMENDED — 15分、開始〜終了時刻つきで返す
   Google 連携あり ─▶ POST /settings/calendar/google/sync    実 API・増分同期
                       （syncToken、410 でフル再同期、トークン自動更新）
                       ＋ 定期同期（既定15分）／ webhook ／ 前景復帰時（10分デバウンス）
-  Google 未設定   ─▶ サンプル1週間分を取り込む（アプリは壊れない）
+  Google 未設定   ─▶ サンプル1週間分を取り込む（デモ用。本番リリース前に無効化が必要）
   連携解除        ─▶ POST /settings/calendar/google/disconnect
                       source: "google" の予定を全削除
 ```
@@ -381,8 +381,8 @@ STEP 5  REST_RECOMMENDED — 15分、開始〜終了時刻つきで返す
 
 ## 9. 関連ドキュメント
 
-[requirements.md](./requirements.md) / [architecture.md](./architecture.md) /
-[backend.md](./backend.md) / [auth.md](./auth.md) /
-[team-feature.md](./team-feature.md) / [notifications.md](./notifications.md) /
-[settings-architecture.md](./settings-architecture.md) /
-[testing-guide.md](./testing-guide.md)
+[requirements.md](./requirements.md) / [architecture.md](../design/architecture.md) /
+[backend.md](../design/backend.md) / [auth.md](../design/auth.md) /
+[team-feature.md](../design/team-feature.md) / [notifications.md](../design/notifications.md) /
+[settings-architecture.md](../design/settings-architecture.md) /
+[testing-guide.md](../testing/testing-guide.md)

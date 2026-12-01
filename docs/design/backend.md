@@ -2,7 +2,7 @@
 
 Team Nap の Express + TypeScript API サーバー（`backend/`）。全体像・レイヤリングは
 [architecture.md](./architecture.md)、DB は [db.md](./db.md)、起動と環境変数は
-[setup.md](./setup.md)。
+[setup.md](../development/setup.md)。
 
 ## 永続化（Prisma 7 + PostgreSQL）
 
@@ -104,7 +104,7 @@ prisma.config.ts   Prisma CLI 設定（schema / migrations / seed / datasource�
 | `npm run db:reset` | `prisma migrate reset`（DB 作り直し + シード） |
 | `npm run db:studio` | `prisma studio` |
 
-環境変数は [setup.md](./setup.md) と `backend/.env.example`。不正な env があると
+環境変数は [setup.md](../development/setup.md) と `backend/.env.example`。不正な env があると
 サーバーは起動時にエラー内容を出力して終了する。
 
 ## エンドポイントの追加手順
@@ -124,7 +124,7 @@ prisma.config.ts   Prisma CLI 設定（schema / migrations / seed / datasource�
 
 Compose / 本番は `npm start` が `prisma migrate deploy` で自動適用。詳細は
 [db.md](./db.md)。ブランチ切り替えで `Drift detected` が出たときは
-[setup.md](./setup.md) のトラブルシュートを参照。
+[setup.md](../development/setup.md) のトラブルシュートを参照。
 
 ## デバッグ: API フロートレース
 

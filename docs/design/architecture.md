@@ -1,6 +1,6 @@
 # アーキテクチャ概要
 
-Team Nap 全体の構成。ドキュメント索引は [README.md](./README.md)、個別の設計は
+Team Nap 全体の構成。ドキュメント索引は [README.md](../README.md)、個別の設計は
 末尾の「詳細ドキュメント」。
 
 ---
@@ -101,7 +101,7 @@ src/
 | `Onboarding` | **1 ユーザー 1 行**（`userId` PK）。オンボーディング回答 ＋ 設定画面（睡眠スケジュール / 通知トグル / カレンダー連携状態）の保存先。睡眠設定の専用テーブルは作らない |
 | `NapRecord` | 仮眠 1 回 = 1 行。生成した `aiAdvice` を同じ行に保存 |
 | `NapSession` | 進行中の仮眠（1 ユーザー最大 1 行）。teammate の「あと◯分」カード用 |
-| `CalendarEvent` | ユーザーごとの予定。`source` = `manual` / `google`（OAuth なし・サンプル取り込み、`externalId` で洗い替え） |
+| `CalendarEvent` | ユーザーごとの予定。`source` = `manual` / `google`（Google OAuth で同期、`externalId` で洗い替え。未連携時のみデモ用サンプル取り込み） |
 | `Notification` | 通知フィード（1 行 1 通知）。相対時刻ラベルは読み出し時に導出 |
 | `PushToken` | Expo プッシュトークン（デバイスごと、`token @unique`） |
 | `Team` / `TeamMembership` | `TeamMembership` は `@@unique([teamId, userId])` かつ `@@unique([userId])`（1 ユーザー 1 チーム） |
@@ -123,17 +123,18 @@ realtime は在席専用ではなくなった。`member-status` / `notification`
 リロード無しで届く（**Web では Expo プッシュが存在しないので、ここが唯一の
 即時配信経路**）。詳細は [team-feature.md §11](./team-feature.md) と
 [notifications.md](./notifications.md)。
-最新の点検結果と残タスクは [implementation-checklist.md](./implementation-checklist.md)。
+最新の点検結果と残タスクは [implementation-checklist.md](../development/implementation-checklist.md)
+と [requirements.md §8](../product/requirements.md#8-未確定今後の検討)。
 
 ---
 
 ## 7. 詳細ドキュメント
 
-索引は [README.md](./README.md)。
+索引は [README.md](../README.md)。
 
 | ドキュメント | 内容 |
 | --- | --- |
-| [setup.md](./setup.md) | 環境構築・起動・環境変数・トラブルシュート・VPS デプロイ |
+| [setup.md](../development/setup.md) | 環境構築・起動・環境変数・トラブルシュート・VPS デプロイ |
 | [backend.md](./backend.md) | Backend API の全体像（エンドポイント / リクエストフロー / API フロートレース / 追加手順） |
 | [db.md](./db.md) | Prisma スキーマ、ER 図、各テーブルの詳細、マイグレーション一覧 |
 | [auth.md](./auth.md) | 認証・セッション・パスワード再設定・オンボーディング |
@@ -141,7 +142,6 @@ realtime は在席専用ではなくなった。`member-status` / `notification`
 | [settings-architecture.md](./settings-architecture.md) | 設定タブの Screen ↔ hook ↔ API ↔ `Onboarding` 行の対応 |
 | [ai-development.md](./ai-development.md) | AI コメント生成（Ollama / Gemma）の構成と編集ポイント |
 | [notifications.md](./notifications.md) | 通知フィードの永続化と Expo プッシュ通知 |
-| [testing-guide.md](./testing-guide.md) | 機能ごとの手動確認手順 |
-| [device-testing.md](./device-testing.md) | iPhone / Android 実機・複数アカウントでのテスト手順 |
-| [test-account.md](./test-account.md) | シード投入されるテストアカウントとパスワード |
-| [implementation-checklist.md](./implementation-checklist.md) | リポジトリ全体の実装点検チェックリスト |
+| [testing-guide.md](../testing/testing-guide.md) | 機能ごとの手動確認手順 |
+| [device-testing.md](../testing/device-testing.md) | iPhone / Android 実機・複数アカウントでのテスト手順 |
+| [test-account.md](../testing/test-account.md) | シード投入されるテストアカウントとパスワード |

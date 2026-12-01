@@ -69,7 +69,7 @@ Prisma Migrateによって生成されたMigrationを保存します。**Gitで�
 
 ### `backend/prisma/seed.ts`
 
-開発用のユーザー・チーム（詳細は [test-account.md](./test-account.md)）に加え、
+開発用のユーザー・チーム（詳細は [test-account.md](../testing/test-account.md)）に加え、
 `sample@teamnap.app`（サンプル 太郎）へ **今週＋先週の `NapRecord`**（`aiAdvice`
 込み、日付は実行時の週に合わせて生成）と当週の `CalendarEvent` を投入します
 （`npm run db:seed`、再実行可）。統計・仮眠履歴・コンディショングラフ・

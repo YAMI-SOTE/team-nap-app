@@ -6,7 +6,7 @@ Team Nap を動かすための手順。チーム機能（ライブ在席・ナ�
 
 - 機能単位の手動確認手順は [testing-guide.md](./testing-guide.md)
 - テストアカウント一覧は [test-account.md](./test-account.md)
-- 一般的なセットアップ／トラブルシュートは [setup.md](./setup.md)
+- 一般的なセットアップ／トラブルシュートは [setup.md](../development/setup.md)
 
 ---
 
@@ -132,7 +132,7 @@ docker compose exec backend npm run db:seed
 - 既定モデルは `gemma4:e2b`（日本語が最も自然。ollama サービスに ~8GB RAM / 2CPU
   必要、生成はウォーム ~24 秒）。RAM が足りないホストでは
   `OLLAMA_MODEL=gemma3:1b docker compose up -d`（~815MB, 4GB/1CPU。詳細は
-  [ai-development.md](./ai-development.md)）。
+  [ai-development.md](../design/ai-development.md)）。
 - `backend/.env` はモード B では使われない（compose が環境変数を直接渡す）。
 
 ### 2‑3. 開発マシンの LAN IP を調べる（毎回。IP は変わる）
@@ -440,23 +440,27 @@ eas build --profile preview --platform all        # 両方
 
 ### `EXPO_PUBLIC_API_URL` に何を入れるか
 
-Backend のルートは `/api/v1` プレフィックス（`docs/backend.md`）。リバース
+Backend のルートは `/api/v1` プレフィックス（`docs/design/backend.md`）。リバース
 プロキシで `https://<host>` → `:3000` に流しているなら
 `https://<host>/api/v1`。WebSocket 在席は `http`→`ws` 置換で自動導出されるので
 別途設定は不要（`wss://<host>/api/v1/realtime`）。プロキシ設定は
-`docs/setup.md` の「本番デプロイ（VPS）」。
+`docs/development/setup.md` の「本番デプロイ（VPS）」。
 
 ---
 
-## 7‑quater. リンクで配る（ハッカソン審査 / デモ）
+## 7‑quater. リンクで配る（社内テスト / デモ / リリース前テスト）
 
-「審査員がリンクを開くだけ」を優先度順に。**どの方法でも Backend は公開
-HTTPS が前提**（Tailscale URL は審査員側にも Tailscale が要るので不可）。
+「テスターがリンクを開くだけ」を優先度順に。**どの方法でも Backend は公開
+HTTPS が前提**（Tailscale URL はテスター側にも Tailscale が要るので不可）。
+
+> ハッカソン審査用に整えた手順。ストアでの一般公開（`production` プロファイル →
+> App Store / Google Play）はここではなく、本番の API と DB を使う。テスト・デモ用の
+> 環境（シードアカウント入りの DB）を本番と共有しないこと（[test-account.md](./test-account.md)）。
 Tailscale を管理専用に残したまま API を公開する具体策（Cloudflare Tunnel /
-Tailscale Funnel / Caddy）と、フロントを Vercel に分離する手順・当日ランブックは
-[split-deployment.md](./split-deployment.md)。
+Tailscale Funnel / Caddy）と、フロントを Vercel に分離する手順・ランブックは
+[split-deployment.md](../deployment/split-deployment.md)。
 
-| 方法 | 審査員の操作 | 対応 OS | 費用 / 前提 |
+| 方法 | テスターの操作 | 対応 OS | 費用 / 前提 |
 | --- | --- | --- | --- |
 | **① Web デプロイ** | ブラウザで URL を開くだけ | すべて（PC / iPhone / Android） | 無料。Expo アカウント |
 | **② Appetize.io** | ブラウザ内でエミュレータ操作（インストール不要） | すべて（画面内で iOS / Android を動かす） | 無料枠（月 ~100 分）。ビルド成果物が要る |
@@ -476,12 +480,12 @@ npx eas deploy                    # EAS Hosting → https://team-nap--xxxx.expo.
 #   or: Vercel / Netlify / Cloudflare Pages に dist/ を上げる
 ```
 
-- 審査員はどの端末でも URL を開くだけ。インストール不要。
+- テスターはどの端末でも URL を開くだけ。インストール不要。
 - web ではプッシュ通知は動かない（フィードは動く）。それ以外の主要導線は動く。
 
 ### ② Appetize.io（ブラウザ内エミュレータ）
 
-ネイティブアプリを **審査員のブラウザ内**で動かす。インストールも端末登録も不要。
+ネイティブアプリを **テスターのブラウザ内**で動かす。インストールも端末登録も不要。
 iOS も対象（Appetize がクラウドで iOS シミュレータを動かす。Apple Developer 不要）。
 
 ```bash
@@ -507,13 +511,13 @@ eas build --profile preview:sim --platform ios       # → iOS シミュレー�
 - ビルド完了ページ（`https://expo.dev/...`）の **Artifacts** から成果物
   （`.apk` / `.tar.gz`）をダウンロードし、<https://appetize.io> にアップロード
   → 共有 URL または `<iframe>` 埋め込みが得られる。
-- 無料枠（月 ~100 分・同時 1 セッション程度）。審査で同時アクセスが多いと
+- 無料枠（月 ~100 分・同時 1 セッション程度）。デモで同時アクセスが多いと
   尽きるので、①の Web デプロイを主にしてこれは併用にする。
 
 ### ③ Android APK リンク
 
 `eas build --profile preview --platform android` の完了ページ（`https://expo.dev/...`）
-の QR / リンクを審査員に渡す。Android 端末ならリンクから直接インストールできる
+の QR / リンクをテスターに渡す。Android 端末ならリンクから直接インストールできる
 （「提供元不明のアプリ」を一度許可）。**iOS の internal ビルドはリンクだけでは
 入らない**（`eas device:create` で登録済みの端末のみ）。
 
@@ -526,7 +530,8 @@ eas submit --platform ios
 
 App Store Connect で TestFlight の「公開リンク」を有効化 → そのリンクを配る。
 最大 10,000 人の外部テスターが参加可能。Apple Developer 登録と初回ビルドの
-Apple 審査が要るので、締め切りに対して前倒しで。
+Apple の審査（TestFlight ベータ審査）が要るので、締め切りに対して前倒しで。
+ストア本公開の前に、TestFlight で本番 API に向けた最終確認をするのにも使える。
 
 ---
 
@@ -545,11 +550,12 @@ Apple 審査が要るので、締め切りに対して前倒しで。
 
 - **プッシュ通知**：実装済みだが、実機配信には EAS ビルド（§7‑bis / §7‑ter）が
   要る（Expo Go は SDK 53+ でプッシュ受信不可）。preview ビルドでも受け取れる。
-  フィード自体は常に動く。[notifications.md](./notifications.md)。
-- **Google ログインなし**：「Google で〜」系ボタンは未対応。
+  フィード自体は常に動く。[notifications.md](../design/notifications.md)。
+- **Google ログイン**：実装済みだが、Google Cloud Console の設定と各プラットフォームの
+  client id が要る（[google-integration.md](../design/google-integration.md)）。
 - **AI**：統合済みで実機テスト可能。ただし
   - 休息後アドバイス と HOME コメントは製品 UI に出る。個人／チーム RESTコメント
     （`/ai/*-comment`）は `/ai-test` 画面からしか呼ばれない。
   - Ollama 未起動（モード A）でも 200 を返す（ルールベース／定型文）。実 LLM 文は
     モード B（フル compose ＋ モデル pull）で。詳細は
-    [ai-development.md](./ai-development.md)。
+    [ai-development.md](../design/ai-development.md)。

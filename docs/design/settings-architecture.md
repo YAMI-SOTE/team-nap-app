@@ -146,12 +146,12 @@
 - [x] `POST /settings/team/leave` は `team.service` 経由で実際に離脱する
 - [x] チーム設定: メンバー管理（`ManageMembersScreen` + `DELETE /teams/members/:id`）/ 招待リンク共有（ディープリンク）/ コードのコピー
 - [x] 睡眠ウィンドウのサーバー検証（`lib/sleep-window.ts`）
-- [x] カレンダー: ユーザーごとの `CalendarEvent` 永続化 + `google/sync` でサンプル 1 週間分を取り込み / `google/disconnect` で削除
+- [x] カレンダー: ユーザーごとの `CalendarEvent` 永続化 + `google/sync` / `google/disconnect`（未連携時のサンプル取り込みはデモ用）
 - [x] 通知トグルの `notificationsEnabled` が Expo プッシュ送信のオプトインを兼ねる（[notifications.md](./notifications.md)）
+- [x] カレンダー: 実際の Google OAuth 同期（`GoogleAccount` 接続時。増分 + webhook + cron。[google-integration.md](./google-integration.md)）。要 Google Cloud Console 設定
 
 **未対応**
 
-- [x] カレンダー: 実際の Google OAuth 同期（`GoogleAccount` 接続時。増分 + webhook + cron。[google-integration.md](./google-integration.md)）。要 Google Cloud Console 設定
 - [ ] 端末カレンダー同期（まだフラグのみ）
 - [ ] 睡眠スケジュール: `napCutoffHour` はサーバー所有で編集 UI なし
 - [ ] アカウント: プロフィール写真
