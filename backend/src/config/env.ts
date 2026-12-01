@@ -67,7 +67,7 @@ const envSchema = z.object({
   // All optional. The whole feature stays dormant (Google login rejected
   // with a clear message, calendar sync falls back to the sample set)
   // until at least CLIENT_ID + TOKEN_ENC_KEY are set. See
-  // docs/google-integration.md.
+  // docs/design/google-integration.md.
   //
   // The Web OAuth client (has a secret, server-only). Also the default
   // `aud` for id_token verification.

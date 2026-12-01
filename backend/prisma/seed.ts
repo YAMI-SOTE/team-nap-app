@@ -37,7 +37,7 @@ const MEMBERSHIPS = [
 ];
 
 /**
- * A ready-to-use test team (documented in docs/testing-guide.md). Every
+ * A ready-to-use test team (documented in docs/testing/testing-guide.md). Every
  * member is fully onboarded and logs in with `SAMPLE_PASSWORD`, so team
  * features (member list, live status display, nudges, nap suggestion,
  * ranking) can be exercised by signing in as different members.
@@ -278,7 +278,7 @@ async function main() {
     create: { userId: USERS[0].id, completedAt: new Date() },
   });
 
-  // --- Sample test team (docs/testing-guide.md) ---------------------------
+  // --- Sample test team (docs/testing/testing-guide.md) ---------------------------
   const sampleHash = await hashPassword(SAMPLE_PASSWORD);
   const sampleNormalized = SAMPLE_TEAM.inviteCode
     .toUpperCase()
@@ -330,7 +330,7 @@ async function main() {
   const sampleNapCount = await seedSampleNaps();
   const sampleEventCount = await seedSampleSchedule();
 
-  // --- Judge / demo dataset (docs/test-account.md) ------------------------
+  // --- Judge / demo dataset (docs/testing/test-account.md) ------------------------
   const judges = await seedJudges(prisma);
 
   console.log(

@@ -116,7 +116,7 @@ Google サインイン（`POST /auth/google` / `/auth/google/link`）は
 - `logout-others` と `GET /sessions` は実質無意味（常に 0 件 / 1 件）だが、
   上の「戻り方 2」で使えるので残してある。
 - **複数人で同時にテストする場合は必ず別アカウントを使うこと。** 開発・デモ環境には
-  15 アカウント用意してある → [test-account.md](./test-account.md)。ストア審査でも
+  15 アカウント用意してある → [test-account.md](../testing/test-account.md)。ストア審査でも
   審査員が複数いる可能性があるので、審査用アカウントは複数用意する（同ページ参照）。
 
 ---

@@ -1,5 +1,5 @@
 # PR タイトルが「<種類>: <要約>」の形式になっているかを確認する。
-# 詳細: docs/commit-conventions.md
+# 詳細: docs/development/commit-conventions.md
 name: PR title
 
 on:

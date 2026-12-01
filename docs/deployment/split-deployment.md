@@ -6,9 +6,9 @@
 DB・Ollama・Backend API は今の 8GB VPS に残し、**Web フロントだけ Vercel** に
 出して独自ドメインを付ける。ネイティブ（EAS ビルド）も同じ公開 API を指す。
 
-前提の VPS 手順は [setup.md「本番デプロイ（VPS）」](./setup.md#本番デプロイvps) に
+前提の VPS 手順は [setup.md「本番デプロイ（VPS）」](../development/setup.md#本番デプロイvps) に
 あるので、ここでは **差分（公開・分離）だけ** を書く。Google 連携を使う場合は
-[google-integration.md](./google-integration.md) も参照。
+[google-integration.md](../design/google-integration.md) も参照。
 
 ---
 
@@ -137,7 +137,7 @@ tailscale funnel status                 # 公開 URL を確認
 
 トンネルを使わず、**VPS の IP に直接** ドメインを向けて 80/443 を開ける。
 Caddy が Let's Encrypt 証明書を自動取得・更新し、`:3000` にプロキシする
-（WebSocket も自動）。リポジトリに設定一式を用意済み → [`deploy/`](../deploy/)。
+（WebSocket も自動）。リポジトリに設定一式を用意済み → [`deploy/`](../../deploy)。
 
 **必要なもの**: `API_DOMAIN`（例 `api.example.com`）の A レコードを VPS の
 公開 IP に向ける。**ドメインを持っていないなら `<VPS_IP>.sslip.io`**
@@ -185,7 +185,7 @@ docker compose -f compose.yaml -f deploy/compose.prod.yaml logs -f caddy
 `deploy/compose.prod.yaml` は Postgres `5432` / Ollama `11434` / backend の
 生 `3000` の publish を止め、`NODE_ENV=production` を強制する。
 `ports: !reset []` は Docker Compose v2.24.0+ 必須（古い場合は
-[`deploy/README.md`](../deploy/README.md) の手動手順）。
+[`deploy/README.md`](../../deploy/README.md) の手動手順）。
 
 #### C-5. 確認
 
@@ -214,13 +214,13 @@ curl https://api.example.com/api/v1/health
 
 - [ ] **シードデータが入っていない**こと。本番 DB で `npm run db:seed` /
       `db:seed:judges` を実行しない（パスワードが公開済み →
-      [test-account.md](./test-account.md)）。
+      [test-account.md](../testing/test-account.md)）。
 - [ ] **レート制限**: `/auth/login` などに総当たり対策が無い。
       `express-rate-limit` を `/auth/*` に入れる、または Caddy 側で `rate_limit`。
 - [ ] **CORS を絞る**: 現状 `app.use(cors())` で全オリジン許可。本番の Web
       オリジン（独自ドメイン）だけに絞る（`WEB_ORIGIN` 環境変数化）。
 - [ ] **バックアップ**: `postgres_data` の定期バックアップと復元手順の確認
-      （[setup.md「永続化・バックアップ・運用」](./setup.md)）。
+      （[setup.md「永続化・バックアップ・運用」](../development/setup.md)）。
 - [ ] **監視**: `GET /api/v1/health` を外部の死活監視に登録し、落ちたら通知が来るようにする。
 - [ ] **デモ用の挙動を無効化**: Google 未連携時にサンプル予定を取り込む
       フォールバック（`google-calendar-sample.ts`）を本番では使わない。
@@ -316,7 +316,7 @@ eas build --profile preview --platform all
 ```
 
 配布方法（リンク配布 / Appetize / TestFlight）は
-[device-testing.md](./device-testing.md) の §7 系を参照。
+[device-testing.md](../testing/device-testing.md) の §7 系を参照。
 
 ---
 
@@ -327,7 +327,7 @@ eas build --profile preview --platform all
 
 | 項目 | いま | 公開時の推奨 |
 | --- | --- | --- |
-| `NODE_ENV` | — | **`production`**（`/auth/debug`・リセットトークンのレスポンス露出が無効に。[setup.md](./setup.md#1-取得と環境設定)） |
+| `NODE_ENV` | — | **`production`**（`/auth/debug`・リセットトークンのレスポンス露出が無効に。[setup.md](../development/setup.md#1-取得と環境設定)） |
 | `OLLAMA_MODEL` | `gemma4:e2b` | **`gemma3:1b`**（8GB 制約。§6）または Ollama 停止 |
 | Postgres `:5432` / Ollama `:11434` の publish | `compose.yaml` が公開 | **publish を外す**（`ports:` 削除）。案 A/B なら backend の `:3000` も外せる |
 | CORS | `app.use(cors())`（全許可） | 既知オリジン（Vercel ドメイン + `localhost`）に絞る。`WEB_ORIGIN` 環境変数化 — 別 PR |
@@ -340,7 +340,7 @@ Google 連携を使うなら:
 - バックエンド `GOOGLE_OAUTH_REDIRECT_URIS` に **Vercel の URL** を追加。
 - Google Cloud Console の Web OAuth クライアントの「承認済み JavaScript 生成元 /
   リダイレクト URI」に同じ Vercel URL を追加。
-- 詳細は [google-integration.md §5](./google-integration.md#5-google-cloud-console-設定)。
+- 詳細は [google-integration.md §5](../design/google-integration.md#5-google-cloud-console-設定)。
 
 ---
 

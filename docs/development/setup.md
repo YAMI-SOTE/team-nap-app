@@ -1,6 +1,6 @@
 # セットアップ
 
-環境構築と起動手順。前提の共通ルールは [README.md](./README.md)、トラブルは
+環境構築と起動手順。前提の共通ルールは [README.md](../README.md)、トラブルは
 このページ末尾の「[その他よくある原因](#その他よくある原因)」、VPS への配置は
 「[本番デプロイ（VPS）](#本番デプロイvps)」。
 
@@ -16,7 +16,7 @@ docker compose up --build          # backend / db / ollama / ollama-pull
   （マイグレーションの手動適用は不要）。
 - **シードは自動投入されない。** 必要なら:
   `docker compose exec backend npm run db:seed`
-  （テストアカウント + チーム。一覧は [test-account.md](./test-account.md)）。
+  （テストアカウント + チーム。一覧は [test-account.md](../testing/test-account.md)）。
 - Frontend の Expo は Compose では起動しない。別プロセスで:
 
 ```bash
@@ -103,10 +103,10 @@ EXPO_PUBLIC_API_URL=http://localhost:3000/api/v1
 > **Web フロントを Vercel に分離して一般公開する**
 > 構成（Tailscale を管理専用に残したまま API を公開する 3 案 / Vercel 設定 /
 > 8GB RAM 試算 / 本番公開チェックリスト / デプロイ・リリース ランブック）は
-> [split-deployment.md](./split-deployment.md) を参照。
+> [split-deployment.md](../deployment/split-deployment.md) を参照。
 >
 > **本番 DB では `npm run db:seed` を実行しない**（シードアカウントのパスワードは
-> 公開済み → [test-account.md](./test-account.md)）。
+> 公開済み → [test-account.md](../testing/test-account.md)）。
 
 ### 前提（マシン要件）
 
@@ -286,7 +286,7 @@ Mobile → Backend が疎通している。
   - この app は Expo SDK 57。App Store の Expo Go が古いと開けません。Expo Go を
     更新するか、開発ビルド（`npx expo run:ios --device` / `eas build --profile
     development`）を使います。詳細は
-    [device-testing.md](./device-testing.md) の §7。
+    [device-testing.md](../testing/device-testing.md) の §7。
 
 - `Invalid environment variables` で Backend が即終了する
   - `backend/.env` の `DATABASE_URL` が未設定です。上記の値を設定してください。

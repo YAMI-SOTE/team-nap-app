@@ -6,7 +6,7 @@ Team Nap を動かすための手順。チーム機能（ライブ在席・ナ�
 
 - 機能単位の手動確認手順は [testing-guide.md](./testing-guide.md)
 - テストアカウント一覧は [test-account.md](./test-account.md)
-- 一般的なセットアップ／トラブルシュートは [setup.md](./setup.md)
+- 一般的なセットアップ／トラブルシュートは [setup.md](../development/setup.md)
 
 ---
 
@@ -132,7 +132,7 @@ docker compose exec backend npm run db:seed
 - 既定モデルは `gemma4:e2b`（日本語が最も自然。ollama サービスに ~8GB RAM / 2CPU
   必要、生成はウォーム ~24 秒）。RAM が足りないホストでは
   `OLLAMA_MODEL=gemma3:1b docker compose up -d`（~815MB, 4GB/1CPU。詳細は
-  [ai-development.md](./ai-development.md)）。
+  [ai-development.md](../design/ai-development.md)）。
 - `backend/.env` はモード B では使われない（compose が環境変数を直接渡す）。
 
 ### 2‑3. 開発マシンの LAN IP を調べる（毎回。IP は変わる）
@@ -440,11 +440,11 @@ eas build --profile preview --platform all        # 両方
 
 ### `EXPO_PUBLIC_API_URL` に何を入れるか
 
-Backend のルートは `/api/v1` プレフィックス（`docs/backend.md`）。リバース
+Backend のルートは `/api/v1` プレフィックス（`docs/design/backend.md`）。リバース
 プロキシで `https://<host>` → `:3000` に流しているなら
 `https://<host>/api/v1`。WebSocket 在席は `http`→`ws` 置換で自動導出されるので
 別途設定は不要（`wss://<host>/api/v1/realtime`）。プロキシ設定は
-`docs/setup.md` の「本番デプロイ（VPS）」。
+`docs/development/setup.md` の「本番デプロイ（VPS）」。
 
 ---
 
@@ -458,7 +458,7 @@ HTTPS が前提**（Tailscale URL はテスター側にも Tailscale が要る�
 > 環境（シードアカウント入りの DB）を本番と共有しないこと（[test-account.md](./test-account.md)）。
 Tailscale を管理専用に残したまま API を公開する具体策（Cloudflare Tunnel /
 Tailscale Funnel / Caddy）と、フロントを Vercel に分離する手順・ランブックは
-[split-deployment.md](./split-deployment.md)。
+[split-deployment.md](../deployment/split-deployment.md)。
 
 | 方法 | テスターの操作 | 対応 OS | 費用 / 前提 |
 | --- | --- | --- | --- |
@@ -550,11 +550,12 @@ Apple の審査（TestFlight ベータ審査）が要るので、締め切りに
 
 - **プッシュ通知**：実装済みだが、実機配信には EAS ビルド（§7‑bis / §7‑ter）が
   要る（Expo Go は SDK 53+ でプッシュ受信不可）。preview ビルドでも受け取れる。
-  フィード自体は常に動く。[notifications.md](./notifications.md)。
-- **Google ログインなし**：「Google で〜」系ボタンは未対応。
+  フィード自体は常に動く。[notifications.md](../design/notifications.md)。
+- **Google ログイン**：実装済みだが、Google Cloud Console の設定と各プラットフォームの
+  client id が要る（[google-integration.md](../design/google-integration.md)）。
 - **AI**：統合済みで実機テスト可能。ただし
   - 休息後アドバイス と HOME コメントは製品 UI に出る。個人／チーム RESTコメント
     （`/ai/*-comment`）は `/ai-test` 画面からしか呼ばれない。
   - Ollama 未起動（モード A）でも 200 を返す（ルールベース／定型文）。実 LLM 文は
     モード B（フル compose ＋ モデル pull）で。詳細は
-    [ai-development.md](./ai-development.md)。
+    [ai-development.md](../design/ai-development.md)。

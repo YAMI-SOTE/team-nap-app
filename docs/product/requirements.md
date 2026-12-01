@@ -4,7 +4,7 @@
 > **2026-09-20 時点の実装（main）から逆算して起こした要件** である。
 > 実装と食い違う記述を見つけたら実装側を正とし、本書を直す。
 > 画面遷移は [core-user-flow.md](./core-user-flow.md)、技術構成は
-> [architecture.md](./architecture.md)。
+> [architecture.md](../design/architecture.md)。
 
 ---
 
@@ -37,7 +37,7 @@ Team Nap は、この「休みにくさ」を個人の意志の問題にせず�
 ### 2.1 対象（v1 = 現行実装）
 
 - モバイルアプリ（React Native / Expo）。iOS / Android 実機 ＋ **Web ビルド**
-  （Vercel で公開、[split-deployment.md](./split-deployment.md)）。
+  （Vercel で公開、[split-deployment.md](../deployment/split-deployment.md)）。
 - 1 ユーザー = 1 アカウント = **最大 1 チーム**。
 - 日本語 UI のみ。時刻・日付はすべて **JST 固定**。
 - 「今週」は**カレンダー週（日曜〜土曜）**。ローリング 7 日でも月曜始まりでもない。
@@ -295,8 +295,8 @@ ID は `FR-<領域><番号>`。優先度は **必須 / 推奨 / 任意**。
 | ID | 要件 |
 | --- | --- |
 | NFR-24 | `docker compose up --build` の 1 コマンドで backend / db / ollama が立ち上がる |
-| NFR-25 | ユーザーがブラウザ / ネイティブアプリから使えるよう、フロント（Vercel）と API（VPS）の分離公開構成を用意する。本番公開前に [split-deployment.md](./split-deployment.md) §2 C-6 の本番チェックリストを満たす |
-| NFR-26 | FR-A5（1 アカウント 1 端末）のため、**同時テストは必ず別アカウント**で行う。開発・デモ環境には 15 アカウントをシードする（**本番 DB には投入しない**）。ストア審査用アカウントは本番で個別に作る（[test-account.md](./test-account.md)） |
+| NFR-25 | ユーザーがブラウザ / ネイティブアプリから使えるよう、フロント（Vercel）と API（VPS）の分離公開構成を用意する。本番公開前に [split-deployment.md](../deployment/split-deployment.md) §2 C-6 の本番チェックリストを満たす |
+| NFR-26 | FR-A5（1 アカウント 1 端末）のため、**同時テストは必ず別アカウント**で行う。開発・デモ環境には 15 アカウントをシードする（**本番 DB には投入しない**）。ストア審査用アカウントは本番で個別に作る（[test-account.md](../testing/test-account.md)） |
 | NFR-27 | `DEBUG_API_FLOW=1` でリクエストごとの通過レイヤーと所要時間をトレースできる |
 
 ---
@@ -323,14 +323,20 @@ ID は `FR-<領域><番号>`。優先度は **必須 / 推奨 / 任意**。
 | 4 | 仮眠時間を 15 分固定から可変にするか | タイマー・判定の両方に影響 |
 | 5 | メール送信基盤 | パスワード再設定の本番運用に必要 |
 | 6 | 水平スケール時の socket 共有 | Redis pub/sub 等 |
+| 7 | CI（GitHub Actions） | PR ごとに backend `tsc` / `test`、mobile `tsc`。現状は PR タイトル検査のみ |
+| 8 | Backend セキュリティ最小セット | `helmet`、CORS の許可リスト化、`/auth/*` のレート制限。本番公開前に必須（[split-deployment.md](../deployment/split-deployment.md) §2 C-6） |
+| 9 | `napCutoffHour` が休息判定に未反映 | 設定値はあるが `decideRestTiming` が使っていない |
+| 10 | `(dev)/ai-test` 画面が本番バンドルに入る | `__DEV__` ガードか削除 |
+| 11 | Google 未連携時のサンプル予定取り込み | デモ用フォールバック。本番では無効化 |
+| 12 | mobile 側のテストが無い | test runner 未設定 |
+| 13 | ルートの `LICENSE` が空 | ライセンスを決める |
 
 ---
 
 ## 9. 関連ドキュメント
 
 [core-user-flow.md](./core-user-flow.md)（画面遷移）/
-[architecture.md](./architecture.md)（構成）/ [db.md](./db.md)（データモデル）/
-[backend.md](./backend.md)（API）/ [auth.md](./auth.md) /
-[team-feature.md](./team-feature.md) / [notifications.md](./notifications.md) /
-[google-integration.md](./google-integration.md) /
-[implementation-checklist.md](./implementation-checklist.md)
+[architecture.md](../design/architecture.md)（構成）/ [db.md](../design/db.md)（データモデル）/
+[backend.md](../design/backend.md)（API）/ [auth.md](../design/auth.md) /
+[team-feature.md](../design/team-feature.md) / [notifications.md](../design/notifications.md) /
+[google-integration.md](../design/google-integration.md)

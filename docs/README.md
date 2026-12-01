@@ -1,35 +1,85 @@
 # Team Nap ドキュメント
 
-Team Nap の設計・手順ドキュメントの索引。まず [architecture.md](./architecture.md)
-（全体像）と [setup.md](./setup.md)（動かし方）から。
+Team Nap の設計・手順ドキュメントの索引。目的別にフォルダを分けています。
 
-## 全体像・設計
+```text
+docs/
+├── README.md        ← この索引
+├── product/         何を作るか（要件・画面フロー）
+├── design/          どう作られているか（構成・API・DB・各機能の設計）
+├── development/     開発の進め方（環境構築・コミットルール・依存管理）
+├── testing/         テストの仕方（手順・実機・テストアカウント）
+└── deployment/      公開・本番運用（サーバー公開・本番チェックリスト）
+```
 
-| ドキュメント                                           | 内容                                                                                     |
-| ------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
-| [requirements.md](./requirements.md)                   | **ドラフト** — 背景・スコープ・機能要件 / 非機能要件（現行実装から逆算）                 |
-| [core-user-flow.md](./core-user-flow.md)               | **ドラフト** — 画面マップと主要フロー（初回 / コアループ / チーム / 通知 / 統計 / 設定） |
-| [architecture.md](./architecture.md)                   | システム構成、Backend レイヤリング、Mobile 構成、データモデル一覧                        |
-| [db.md](./db.md)                                       | Prisma スキーマの各テーブル、ER 図、マイグレーション一覧、運用ルール                     |
-| [backend.md](./backend.md)                             | Backend API の全体像（エンドポイント、リクエストフロー、API フロートレース、追加手順）   |
-| [auth.md](./auth.md)                                   | 認証・セッション・パスワード再設定・オンボーディング                                     |
-| [team-feature.md](./team-feature.md)                   | チーム機能（作成 / 参加 / 在席 / ナッジ / 提案 / WebSocket / メンバー管理）              |
-| [settings-architecture.md](./settings-architecture.md) | 設定タブの Screen ↔ hook ↔ API ↔ `Onboarding` 行の対応                                   |
-| [ai-development.md](./ai-development.md)               | AI コメント生成（Ollama / Gemma）の構成と編集ポイント                                    |
-| [notifications.md](./notifications.md)                 | 通知フィード（Postgres 永続化）と Expo プッシュ通知                                      |
-| [google-integration.md](./google-integration.md)       | Google ログイン ＋ Google カレンダー連携（設計と設定手順）                               |
+## はじめての人へ（読む順番）
 
-## セットアップ・テスト
+1. [product/requirements.md](./product/requirements.md) — このアプリが何をするか
+2. [design/architecture.md](./design/architecture.md) — 全体の構成
+3. [development/setup.md](./development/setup.md) — 手元で動かす
+4. [testing/test-account.md](./testing/test-account.md) — ログインして触ってみる
+5. [development/commit-conventions.md](./development/commit-conventions.md) — コミット・PR を出す前に
 
-| ドキュメント                                                 | 内容                                                                                     |
-| ------------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
-| [setup.md](./setup.md)                                       | 環境構築・起動（ローカル / Docker）、環境変数、トラブルシュート、VPS デプロイ            |
-| [split-deployment.md](./split-deployment.md)                 | フロント（Vercel）と API（VPS）を分離した公開構成 — 本番公開チェックリスト付き           |
-| [testing-guide.md](./testing-guide.md)                       | 機能ごとの手動確認手順                                                                   |
-| [test-account.md](./test-account.md)                         | シード投入されるテストアカウント（開発・デモ専用）とストア審査用アカウントの作り方       |
-| [device-testing.md](./device-testing.md)                     | iPhone / Android 実機・複数アカウントでのテスト手順                                      |
-| [implementation-checklist.md](./implementation-checklist.md) | リポジトリ全体の実装点検チェックリストと残タスク                                         |
-| [dependency-security.md](./dependency-security.md)           | `npm audit` の対応方針・`overrides`・残存脆弱性の受容理由                                |
+## やりたいことから探す
+
+| やりたいこと | 見るドキュメント |
+| --- | --- |
+| 手元で起動したい / 起動しない | [development/setup.md](./development/setup.md) |
+| API を追加・変更したい | [design/backend.md](./design/backend.md) → [design/architecture.md](./design/architecture.md) |
+| DB のテーブルを変えたい | [design/db.md](./design/db.md) |
+| 画面の流れを知りたい | [product/core-user-flow.md](./product/core-user-flow.md) |
+| 動作確認したい | [testing/testing-guide.md](./testing/testing-guide.md) |
+| 実機・複数端末で試したい | [testing/device-testing.md](./testing/device-testing.md) |
+| サーバーを公開・本番に出したい | [deployment/split-deployment.md](./deployment/split-deployment.md)（本番チェックリストは §2 C-6） |
+| 残っているタスクを知りたい | [product/requirements.md §8](./product/requirements.md#8-未確定今後の検討) |
+
+---
+
+## product/ — 何を作るか
+
+| ドキュメント | 内容 |
+| --- | --- |
+| [requirements.md](./product/requirements.md) | **ドラフト** — 背景・スコープ・機能要件 / 非機能要件（現行実装から逆算）・残タスク |
+| [core-user-flow.md](./product/core-user-flow.md) | **ドラフト** — 画面マップと主要フロー（初回 / コアループ / チーム / 通知 / 統計 / 設定） |
+
+## design/ — どう作られているか
+
+| ドキュメント | 内容 |
+| --- | --- |
+| [architecture.md](./design/architecture.md) | **全体像。** システム構成、Backend レイヤリング、Mobile 構成、データモデル一覧 |
+| [backend.md](./design/backend.md) | Backend API（エンドポイント、リクエストフロー、API フロートレース、追加手順） |
+| [db.md](./design/db.md) | Prisma スキーマの各テーブル、ER 図、マイグレーション、運用ルール |
+| [auth.md](./design/auth.md) | 認証・セッション・パスワード再設定・オンボーディング |
+| [team-feature.md](./design/team-feature.md) | チーム機能（作成 / 参加 / 在席 / ナッジ / 提案 / WebSocket / メンバー管理） |
+| [notifications.md](./design/notifications.md) | 通知フィード（Postgres 永続化）と Expo プッシュ通知 |
+| [settings-architecture.md](./design/settings-architecture.md) | 設定タブの Screen ↔ hook ↔ API ↔ `Onboarding` 行の対応 |
+| [google-integration.md](./design/google-integration.md) | Google ログイン ＋ Google カレンダー連携（設計と Google Cloud Console の設定） |
+| [ai-development.md](./design/ai-development.md) | AI コメント生成（Ollama / Gemma）の構成と編集ポイント。プロンプトは [`llm/`](../llm/llm.md) |
+
+## development/ — 開発の進め方
+
+| ドキュメント | 内容 |
+| --- | --- |
+| [setup.md](./development/setup.md) | 環境構築・起動（ローカル / Docker）、環境変数、トラブルシュート、VPS への配置 |
+| [commit-conventions.md](./development/commit-conventions.md) | コミットメッセージと PR タイトルのルール |
+| [dependency-security.md](./development/dependency-security.md) | `npm audit` の対応方針・`overrides`・残存脆弱性の受容理由 |
+
+## testing/ — テストの仕方
+
+| ドキュメント | 内容 |
+| --- | --- |
+| [testing-guide.md](./testing/testing-guide.md) | 機能ごとの手動確認手順 |
+| [device-testing.md](./testing/device-testing.md) | iPhone / Android 実機・複数アカウントでのテスト、テスター向けのリンク配布 |
+| [test-account.md](./testing/test-account.md) | シードのテストアカウント（開発・デモ専用）と、ストア審査用アカウントの作り方 |
+
+## deployment/ — 公開・本番運用
+
+| ドキュメント | 内容 |
+| --- | --- |
+| [split-deployment.md](./deployment/split-deployment.md) | フロント（Vercel）と API（VPS）の分離公開構成、**本番公開チェックリスト**、リリース ランブック |
+| [`deploy/README.md`](../deploy/README.md) | VPS に Caddy で直接公開するための設定ファイル一式（英語） |
+
+---
 
 ## 前提（共通の約束事）
 
@@ -51,6 +101,11 @@ Team Nap の設計・手順ドキュメントの索引。まず [architecture.md
 - Google 連携は実 OAuth。未設定・未連携のときだけカレンダー同期がサンプル 1 週間分の
   取り込みにフォールバックする（デモ用。本番リリース前に無効化が必要）。
 - **シードアカウントは開発・デモ専用。** 本番 DB には投入しない
-  （[test-account.md](./test-account.md)）。
+  （[test-account.md](./testing/test-account.md)）。
 
-A
+## ドキュメントを追加・変更するとき
+
+- 上の 5 フォルダのどれかに置き、**この索引に 1 行追加**する。
+- 他のドキュメントへのリンクは相対パスで書く（例: `../design/db.md`）。
+- 実装と食い違ったら実装を正としてドキュメントを直す。古くなった点検結果や
+  一時的なメモはリポジトリに残さない（残タスクは requirements.md §8 へ）。

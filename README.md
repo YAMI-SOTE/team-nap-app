@@ -22,7 +22,7 @@ Express + Prisma + PostgreSQL（API）、Ollama 上の Gemma（AI コメント�
 ```
 
 Mobile は PostgreSQL / Ollama に直接アクセスせず、必ず Backend API を経由する。
-全体像とレイヤリングは [docs/architecture.md](docs/architecture.md)。
+全体像とレイヤリングは [docs/design/architecture.md](docs/design/architecture.md)。
 
 ## ディレクトリ構成
 
@@ -60,23 +60,21 @@ EXPO_PUBLIC_API_URL=http://localhost:3000/api/v1
 ```
 
 実機で確認する場合や、Backend をローカル（`npm run dev`）で動かす場合の値・
-手順は [docs/setup.md](docs/setup.md)。疎通確認は
+手順は [docs/development/setup.md](docs/development/setup.md)。疎通確認は
 `curl http://localhost:3000/api/v1/health`。
 
 ## ドキュメント
 
-入口は **[docs/README.md](docs/README.md)**（索引）。主なもの:
+入口は **[docs/README.md](docs/README.md)**（索引・読む順番・やりたいことから探す）。
+目的別に 5 つのフォルダに分かれています:
 
-| | |
-| --- | --- |
-| [architecture.md](docs/architecture.md) | 全体構成・レイヤリング・データモデル |
-| [setup.md](docs/setup.md) | 環境構築・起動・環境変数・トラブルシュート・VPS デプロイ |
-| [split-deployment.md](docs/split-deployment.md) | フロント Vercel + API VPS の分離公開構成と本番公開チェックリスト |
-| [backend.md](docs/backend.md) | Backend API（エンドポイント / リクエストフロー / 追加手順） |
-| [db.md](docs/db.md) | Prisma スキーマ・ER 図・マイグレーション |
-| [testing-guide.md](docs/testing-guide.md) / [test-account.md](docs/test-account.md) | 手動確認手順 / テストアカウント |
-| [implementation-checklist.md](docs/implementation-checklist.md) | 実装点検チェックリストと残タスク |
-| [dependency-security.md](docs/dependency-security.md) | `npm audit` の対応方針と残存脆弱性の受容理由 |
+| フォルダ | 中身 | まず読むもの |
+| --- | --- | --- |
+| [docs/product/](docs/product/) | 何を作るか（要件・画面フロー・残タスク） | [requirements.md](docs/product/requirements.md) |
+| [docs/design/](docs/design/) | どう作られているか（構成・API・DB・各機能） | [architecture.md](docs/design/architecture.md) |
+| [docs/development/](docs/development/) | 開発の進め方（環境構築・コミットルール・依存管理） | [setup.md](docs/development/setup.md) |
+| [docs/testing/](docs/testing/) | テストの仕方（手順・実機・テストアカウント） | [testing-guide.md](docs/testing/testing-guide.md) |
+| [docs/deployment/](docs/deployment/) | 公開・本番運用（本番公開チェックリスト） | [split-deployment.md](docs/deployment/split-deployment.md) |
 
 ## 開発フロー
 
@@ -84,7 +82,7 @@ EXPO_PUBLIC_API_URL=http://localhost:3000/api/v1
 - Expo パッケージは `npx expo install <pkg>` で追加（SDK 版に整合させる）。
   不整合の確認は `npx expo-doctor`。
 - `npm audit fix --force` は依存を破壊的に更新しうる（Prisma 7→6 / Expo 57→46）ため
-  実行しない。監査対応の方針は [dependency-security.md](docs/dependency-security.md)。
+  実行しない。監査対応の方針は [dependency-security.md](docs/development/dependency-security.md)。
 
 ## License
 

@@ -18,7 +18,7 @@ services:
       # ~8GB RAM / 2 CPU for the ollama service and ~24s warm per call.
       # On a smaller box run `OLLAMA_MODEL=gemma3:1b docker compose up`
       # (~815MB, fits 4GB/1CPU). If no model can keep up, everything
-      # falls back to rule-based copy. See docs/ai-development.md.
+      # falls back to rule-based copy. See docs/design/ai-development.md.
       OLLAMA_MODEL: ${OLLAMA_MODEL:-gemma4:e2b}
 
     ports:
