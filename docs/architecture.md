@@ -101,7 +101,7 @@ src/
 | `Onboarding` | **1 ユーザー 1 行**（`userId` PK）。オンボーディング回答 ＋ 設定画面（睡眠スケジュール / 通知トグル / カレンダー連携状態）の保存先。睡眠設定の専用テーブルは作らない |
 | `NapRecord` | 仮眠 1 回 = 1 行。生成した `aiAdvice` を同じ行に保存 |
 | `NapSession` | 進行中の仮眠（1 ユーザー最大 1 行）。teammate の「あと◯分」カード用 |
-| `CalendarEvent` | ユーザーごとの予定。`source` = `manual` / `google`（OAuth なし・サンプル取り込み、`externalId` で洗い替え） |
+| `CalendarEvent` | ユーザーごとの予定。`source` = `manual` / `google`（Google OAuth で同期、`externalId` で洗い替え。未連携時のみデモ用サンプル取り込み） |
 | `Notification` | 通知フィード（1 行 1 通知）。相対時刻ラベルは読み出し時に導出 |
 | `PushToken` | Expo プッシュトークン（デバイスごと、`token @unique`） |
 | `Team` / `TeamMembership` | `TeamMembership` は `@@unique([teamId, userId])` かつ `@@unique([userId])`（1 ユーザー 1 チーム） |

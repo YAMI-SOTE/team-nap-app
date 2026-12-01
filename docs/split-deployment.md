@@ -1,6 +1,8 @@
-# 分離デプロイ — Vercel フロント + VPS バックエンド（審査員向け公開構成）
+# 分離デプロイ — Vercel フロント + VPS バックエンド（公開構成）
 
-審査員が **Tailscale に入らずに** Web からアプリを触れるようにするための構成。
+一般ユーザーが **Tailscale に入らずに** Web / ネイティブアプリから API を使えるようにするための構成。
+もともとはハッカソン審査用に作った構成なので、**本番として常時公開する前に
+§2「C-6」の本番チェックリストを必ず満たす**こと。
 DB・Ollama・Backend API は今の 8GB VPS に残し、**Web フロントだけ Vercel** に
 出して独自ドメインを付ける。ネイティブ（EAS ビルド）も同じ公開 API を指す。
 
@@ -20,7 +22,7 @@ DB・Ollama・Backend API は今の 8GB VPS に残し、**Web フロントだけ
 | `EXPO_PUBLIC_API_URL` は**ビルド時に焼き込まれる** | Vercel のビルド環境変数で設定（`.env` は読まれない） |
 | 8GB では `gemma4:e2b`（〜7GB）は載らない | `OLLAMA_MODEL=gemma3:1b` にする、または Ollama を止めて定型文フォールバック |
 
-Tailscale はそのまま **運用（SSH / DB 管理）専用**に残す。審査員トラフィックは
+Tailscale はそのまま **運用（SSH / DB 管理）専用**に残す。ユーザーのトラフィックは
 別経路（下記）で公開する。
 
 ---
@@ -29,7 +31,7 @@ Tailscale はそのまま **運用（SSH / DB 管理）専用**に残す。審�
 
 ```text
                  ┌───────────────────────────┐
-  審査員のブラウザ ──https──▶│  Vercel (静的 SPA)        │  例: https://team-nap.example
+  ユーザーのブラウザ ──https──▶│  Vercel (静的 SPA)      │  例: https://team-nap.example
                  │  expo export -p web → dist │
                  └────────────┬──────────────┘
                               │ https / wss   （EXPO_PUBLIC_API_URL）
@@ -118,7 +120,7 @@ services:
 ### 案 B（最小手数）Tailscale Funnel — 自前ドメイン不要・HTTPS 自動
 
 Tailnet のノードの 1 ポートをそのまま公開。証明書は Tailscale が自動発行。
-ホスト名は `https://<node>.<tailnet>.ts.net` 固定（審査員には見えないので可）。
+ホスト名は `https://<node>.<tailnet>.ts.net` 固定（ユーザーからは直接見えないので可）。
 
 ```bash
 # tailnet の管理コンソール（Access controls）で Funnel を許可:
@@ -128,7 +130,7 @@ tailscale funnel status                 # 公開 URL を確認
 ```
 
 - 独自ドメインは付かない（フロントのビルド変数に URL を入れるだけなので実害なし）。
-- 少人数のデモには十分。大量アクセスや常時公開には向かない。
+- 少人数のデモ・社内テストには十分。**本番（常時公開・大量アクセス）には使わない**（案 A か案 C を使う）。
 - 停止: `tailscale funnel reset`。
 
 ### 案 C VPS に直接つなぐ（Caddy + 443 開放）
@@ -196,23 +198,37 @@ curl https://api.example.com/api/v1/health
 通れば **これが `<public-api-host>`**。Vercel の
 `EXPO_PUBLIC_API_URL = https://api.example.com/api/v1`。
 
-#### C-6. 「直接公開して安全か」
+#### C-6. 本番公開チェックリスト（「直接公開して安全か」）
 
-短期のハッカソン審査なら **概ね可**。ただし前提:
+ハッカソン審査のような **短期・少人数のデモ** なら、下の「最低限」だけで概ね可。
+**本番（ストア公開後の常時運用）では「本番で追加」もすべて必須。**
 
-- ファイアウォールが 22/80/443 のみ（C-2）。
-- Postgres / Ollama を publish しない（C-4 の overlay が実施）。
-- `NODE_ENV=production`（`/auth/debug` 等を無効化）。
-- DB パスワードを compose 既定 `teamnap_dev` から変更。
-- **審査後に落とす**: `docker compose ... down` ＋ `ufw deny 80,443`。
+最低限（デモでも必須）:
 
-残るリスク（許容範囲だが把握しておく）:
+- [ ] ファイアウォールが 22/80/443 のみ（C-2）。
+- [ ] Postgres / Ollama を publish しない（C-4 の overlay が実施）。
+- [ ] `NODE_ENV=production`（`/auth/debug` 等を無効化）。
+- [ ] DB パスワードを compose 既定 `teamnap_dev` から変更。
 
-- `/auth/signup` は誰でも叩ける（アカウント作り放題）。
-- `/auth/login` にレート制限がまだ無い（総当たり耐性なし）。
-  → 気になるなら `express-rate-limit` を `/auth/*` に（コード変更・別 PR）、
-  または Caddy 側で `rate_limit`。
-- CORS は現状全許可。デモでは動くが、後で Vercel オリジンに絞るのが望ましい。
+本番で追加（**現状は未対応** — コード変更が要るものは別 PR）:
+
+- [ ] **シードデータが入っていない**こと。本番 DB で `npm run db:seed` /
+      `db:seed:judges` を実行しない（パスワードが公開済み →
+      [test-account.md](./test-account.md)）。
+- [ ] **レート制限**: `/auth/login` などに総当たり対策が無い。
+      `express-rate-limit` を `/auth/*` に入れる、または Caddy 側で `rate_limit`。
+- [ ] **CORS を絞る**: 現状 `app.use(cors())` で全オリジン許可。本番の Web
+      オリジン（独自ドメイン）だけに絞る（`WEB_ORIGIN` 環境変数化）。
+- [ ] **バックアップ**: `postgres_data` の定期バックアップと復元手順の確認
+      （[setup.md「永続化・バックアップ・運用」](./setup.md)）。
+- [ ] **監視**: `GET /api/v1/health` を外部の死活監視に登録し、落ちたら通知が来るようにする。
+- [ ] **デモ用の挙動を無効化**: Google 未連携時にサンプル予定を取り込む
+      フォールバック（`google-calendar-sample.ts`）を本番では使わない。
+- [ ] `/auth/signup` は誰でも叩ける（公開アプリとしては正常）。大量登録対策は
+      レート制限で兼ねる。
+
+デモ用に一時公開しただけの環境は、終わったら落とす:
+`docker compose ... down` ＋ `ufw deny 80,443`。
 
 IP を隠したい / DDoS 対策が欲しいが**トンネルは使いたくない**場合は、
 ドメインを Cloudflare の DNS に載せて対象レコードを **プロキシ（オレンジ雲）**
@@ -275,13 +291,15 @@ EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID = xxxx.apps.googleusercontent.com
 
 ### 3.4 ドメイン
 
-- 無料の `*.vercel.app` をそのまま審査員に渡してよい。
+- デモ・テスト段階なら無料の `*.vercel.app` のままでよい。本番は独自ドメインを推奨。
 - 独自ドメインを付ける場合: Vercel の Domains で追加 → 表示された CNAME /
   A レコードを DNS に登録。Cloudflare でドメインを管理しているなら
   そこに CNAME を足すだけ（案 A と同じゾーンで完結できる）。
 
-> Vercel Hobby プランは非商用向け。ハッカソンのデモ利用は範囲内。気になる場合は
-> Cloudflare Pages（同じく無料・静的）でも同手順で置き換え可能。
+> **Vercel Hobby プランは個人・非商用向け。** ハッカソンのデモはその範囲だったが、
+> 本番としてチーム・事業で公開するなら **Vercel Pro** にするか、Cloudflare Pages
+> （無料・静的）など利用規約上問題のないホスティングに置き換える（同手順で可能）。
+> 最新の条件は各サービスの利用規約で確認すること。
 
 ---
 
@@ -328,10 +346,10 @@ Google 連携を使うなら:
 
 ## 6. 8GB VPS のメモリ試算
 
-| コンポーネント | アイドル | デモ負荷時 |
+| コンポーネント | アイドル | 負荷時（少人数） |
 | --- | --- | --- |
 | OS + Docker + Tailscale | 〜0.4–0.7 GB | 同 |
-| Postgres 17（デモ規模） | 〜0.2 GB | 〜0.3–0.5 GB |
+| Postgres 17（小規模） | 〜0.2 GB | 〜0.3–0.5 GB |
 | Backend（Node） | 〜0.12 GB | 〜0.2–0.35 GB |
 | cloudflared / Caddy | 〜0.05 GB | 〜0.1 GB |
 | Ollama + `gemma3:1b`（ロード時） | 〜0（未ロード） | 〜1.2–1.8 GB |
@@ -341,15 +359,15 @@ Google 連携を使うなら:
 AI がフォールバックに落ちるだけでなく他プロセスも巻き添え）。
 CPU-only では `gemma4:e2b` は文字化けする既知問題もある（PR #58）。
 
-デモ中の CPU スパイクが気になるなら **Ollama を止めて**定型文フォールバック運用が
+CPU スパイクが気になるなら **Ollama を止めて**定型文フォールバック運用が
 一番安全（AI アドバイスは「ルールベース + 用意した文面」に自動で切り替わる）。
 その場合 `OLLAMA_URL` を届かない値にするか ollama サービスを起動しない。
 
 ---
 
-## 7. 審査当日ランブック
+## 7. デプロイ・リリース ランブック
 
-### 前日までに
+### リリース前に
 
 1. `git pull && docker compose up -d --build`（VPS）。マイグレーションは
    起動時 `prisma migrate deploy` で自動。
@@ -368,8 +386,8 @@ CPU-only では `gemma4:e2b` は文字化けする既知問題もある（PR #58
       （DevTools Network に `wss://.../api/v1/realtime` が Open）
 - [ ] 仮眠タイマー → 「仮眠中」が相手側に即反映
 - [ ] AI アドバイスが出る（Ollama 稼働時）or 定型文が出る（停止時）
-- [ ] カレンダー「今すぐ同期」でサンプル週が入る
-- [ ] （設定していれば）Google ログイン
+- [ ] （Google 連携を設定していれば）Google ログイン → カレンダー「今すぐ同期」で実際の予定が入る
+- [ ] 本番 DB にシードアカウント（`judge2026` など）でログイン**できない**こと
 
 ### つまずきポイント
 
@@ -463,12 +481,12 @@ Tailscale の `100.64.0.0/10`（CGNAT）アドレスに解決する。Chrome は
 （`https://*.vercel.app`）から `100.x` などプライベート空間への fetch を
 Private Network Access で禁止する。
 
-- **審査員（Tailscale 非接続）**は、Funnel 有効なら同じ名前が Funnel の
+- **一般ユーザー（Tailscale 非接続）**は、Funnel 有効なら同じ名前が Funnel の
   **公開 IP** に解決するので PNA では止まらない。＝**自分の Tailscale 端末
-  からだけ再現し、審査員側では動く**可能性がある。ただし検証しづらく脆い。
+  からだけ再現し、ユーザー側では動く**可能性がある。ただし検証しづらく脆い。
 - 確認: 端末で `dig +short instance-xxxx.tailXXXX.ts.net` → `100.x` が返れば
   この現象。端末の Tailscale を切る（`tailscale down`）か、スマホのモバイル
-  回線で Vercel サイトを開いて動けば、審査員側は問題なし。
+  回線で Vercel サイトを開いて動けば、ユーザー側は問題なし。
 - **恒久対策（推奨）**: API を **公開 IP に解決するホスト名**で出す。
   `.ts.net` の MagicDNS 名は使わない。
   - VPS の公開 IP を持つドメイン / サブドメイン（A レコード）＋ nginx or Caddy ＋
@@ -558,4 +576,5 @@ Promote。
    コミット済みの `mobile/vercel.json` が担う）、環境変数
    `EXPO_PUBLIC_API_URL=https://api.example.com/api/v1` を Production + Preview に追加。
 4. `eas env:set --environment preview ...` でネイティブも同 API に。
-5. §7 のスモークチェックを携帯回線で通す。審査後に落とす。
+5. §2 C-6 の本番チェックリストを満たす。
+6. §7 のスモークチェックを携帯回線で通す。

@@ -37,7 +37,7 @@ Team Nap は、この「休みにくさ」を個人の意志の問題にせず�
 ### 2.1 対象（v1 = 現行実装）
 
 - モバイルアプリ（React Native / Expo）。iOS / Android 実機 ＋ **Web ビルド**
-  （審査・デモ用に Vercel 公開、[split-deployment.md](./split-deployment.md)）。
+  （Vercel で公開、[split-deployment.md](./split-deployment.md)）。
 - 1 ユーザー = 1 アカウント = **最大 1 チーム**。
 - 日本語 UI のみ。時刻・日付はすべて **JST 固定**。
 - 「今週」は**カレンダー週（日曜〜土曜）**。ローリング 7 日でも月曜始まりでもない。
@@ -290,13 +290,13 @@ ID は `FR-<領域><番号>`。優先度は **必須 / 推奨 / 任意**。
 | NFR-22 | API レスポンス型は Backend の `export type` と `mobile/src/types/api.ts` の**手動同期**。変更時は両方直す |
 | NFR-23 | realtime の `invalidate` フレームはペイロードを持たず、クライアントは既存の REST で読み直す（真実の形を 2 つに分けない） |
 
-### 6.6 運用・デモ
+### 6.6 運用・公開
 
 | ID | 要件 |
 | --- | --- |
 | NFR-24 | `docker compose up --build` の 1 コマンドで backend / db / ollama が立ち上がる |
-| NFR-25 | 審査員がブラウザから触れるよう、フロント（Vercel）と API（VPS）の分離公開構成を用意する |
-| NFR-26 | FR-A5（1 アカウント 1 端末）のため、**同時テストは必ず別アカウント**で行う。審査用に 15 アカウントをシードする |
+| NFR-25 | ユーザーがブラウザ / ネイティブアプリから使えるよう、フロント（Vercel）と API（VPS）の分離公開構成を用意する。本番公開前に [split-deployment.md](./split-deployment.md) §2 C-6 の本番チェックリストを満たす |
+| NFR-26 | FR-A5（1 アカウント 1 端末）のため、**同時テストは必ず別アカウント**で行う。開発・デモ環境には 15 アカウントをシードする（**本番 DB には投入しない**）。ストア審査用アカウントは本番で個別に作る（[test-account.md](./test-account.md)） |
 | NFR-27 | `DEBUG_API_FLOW=1` でリクエストごとの通過レイヤーと所要時間をトレースできる |
 
 ---

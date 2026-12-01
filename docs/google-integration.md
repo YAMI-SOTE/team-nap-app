@@ -198,8 +198,12 @@ const result = await request.promptAsync(DISCOVERY);
 4. **同意画面の公開状態**:
    - Calendar は "sensitive scope" → 本番公開には **Google の審査**が要る
      （ブランド確認 ＋ 場合によりセキュリティ評価。数日〜数週間）。
-   - ハッカソン中は同意画面を **"テスト" のまま**にし、**審査員の Google
-     アカウントをテストユーザー（最大 100）に追加**する。これなら審査不要。
+   - 開発・社内テスト中は同意画面を **"テスト" のまま**にし、テストする人の Google
+     アカウントを **テストユーザー（最大 100）に追加**する。これなら Google の審査は不要。
+   - **本番リリース（一般ユーザーに公開）には、ストア公開より前に Google の審査を
+     通して同意画面を「本番」にする必要がある。** "テスト" のままだと、テストユーザー
+     以外は Google ログイン / カレンダー連携ができない（リフレッシュトークンも 7 日で失効）。
+     審査には公開済みのプライバシーポリシー URL とホームページが要るので、日程に余裕を持つ。
 5. Calendar API を有効化。
 
 環境変数（実際の名前は `backend/.env.example` / `mobile/.env.example` 参照）:
@@ -276,7 +280,7 @@ EAS ビルドでは `mobile/.env` は読まれない。`eas env:set --environmen
 | 定期 | Backend の cron（連携ユーザーごと、例 15 分） | 取りこぼし防止 |
 | Push（`events.watch`） | Google が変更時に `POST /api/v1/webhooks/google-calendar` → 増分同期。チャンネルは ~7 日で失効 → cron で更新 | 準リアルタイム（任意・後回し可） |
 
-ハッカソン規模なら「手動 ＋ フォアグラウンド ＋ 15 分 cron」で十分。
+初期リリースの規模なら「手動 ＋ フォアグラウンド ＋ 15 分 cron」で十分。
 
 ### スコープと将来
 
@@ -309,8 +313,8 @@ EAS ビルドでは `mobile/.env` は読まれない。`eas env:set --environmen
   場所は保存しない。
 - 連携解除で `GoogleAccount` と Google 由来イベントを完全削除。
 - `id_token` は必ず署名 / `aud` / `iss` / `exp` を検証してから信用する。
-- 本番の同意画面公開には Google 審査（sensitive scope）。ハッカソンは
-  「テスト」モード ＋ テストユーザー登録で回避。
+- 本番の同意画面公開には Google 審査（sensitive scope）が必須。開発中だけは
+  「テスト」モード ＋ テストユーザー登録で回避できる。
 
 ---
 
