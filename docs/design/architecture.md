@@ -123,7 +123,8 @@ realtime は在席専用ではなくなった。`member-status` / `notification`
 リロード無しで届く（**Web では Expo プッシュが存在しないので、ここが唯一の
 即時配信経路**）。詳細は [team-feature.md §11](./team-feature.md) と
 [notifications.md](./notifications.md)。
-残タスクは [requirements.md §8](../product/requirements.md#8-未確定今後の検討)。
+最新の点検結果と残タスクは [implementation-checklist.md](../development/implementation-checklist.md)
+と [requirements.md §8](../product/requirements.md#8-未確定今後の検討)。
 
 ---
 

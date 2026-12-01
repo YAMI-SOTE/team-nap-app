@@ -31,7 +31,8 @@ docs/
 | 動作確認したい | [testing/testing-guide.md](./testing/testing-guide.md) |
 | 実機・複数端末で試したい | [testing/device-testing.md](./testing/device-testing.md) |
 | サーバーを公開・本番に出したい | [deployment/split-deployment.md](./deployment/split-deployment.md)（本番チェックリストは §2 C-6） |
-| 残っているタスクを知りたい | [product/requirements.md §8](./product/requirements.md#8-未確定今後の検討) |
+| 残っているタスクを知りたい | [product/requirements.md §8](./product/requirements.md#8-未確定今後の検討)、[development/implementation-checklist.md](./development/implementation-checklist.md) |
+| リポジトリ全体を点検したい | [development/implementation-checklist.md](./development/implementation-checklist.md) |
 
 ---
 
@@ -63,6 +64,7 @@ docs/
 | [setup.md](./development/setup.md) | 環境構築・起動（ローカル / Docker）、環境変数、トラブルシュート、VPS への配置 |
 | [commit-conventions.md](./development/commit-conventions.md) | コミットメッセージと PR タイトルのルール |
 | [dependency-security.md](./development/dependency-security.md) | `npm audit` の対応方針・`overrides`・残存脆弱性の受容理由 |
+| [implementation-checklist.md](./development/implementation-checklist.md) | リポジトリ全体の実装点検チェックリスト（Claude Code への依頼文つき）と、2026-09 時点の点検結果・残タスク |
 
 ## testing/ — テストの仕方
 
@@ -108,4 +110,5 @@ docs/
 - 上の 5 フォルダのどれかに置き、**この索引に 1 行追加**する。
 - 他のドキュメントへのリンクは相対パスで書く（例: `../design/db.md`）。
 - 実装と食い違ったら実装を正としてドキュメントを直す。古くなった点検結果や
-  一時的なメモはリポジトリに残さない（残タスクは requirements.md §8 へ）。
+  一時的なメモはリポジトリに残さない（残タスクは requirements.md §8 へ。リポジトリ
+  全体の点検は implementation-checklist.md を使う）。

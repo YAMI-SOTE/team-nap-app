@@ -339,4 +339,5 @@ ID は `FR-<領域><番号>`。優先度は **必須 / 推奨 / 任意**。
 [architecture.md](../design/architecture.md)（構成）/ [db.md](../design/db.md)（データモデル）/
 [backend.md](../design/backend.md)（API）/ [auth.md](../design/auth.md) /
 [team-feature.md](../design/team-feature.md) / [notifications.md](../design/notifications.md) /
-[google-integration.md](../design/google-integration.md)
+[google-integration.md](../design/google-integration.md) /
+[implementation-checklist.md](../development/implementation-checklist.md)
