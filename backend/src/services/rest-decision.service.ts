@@ -1,11 +1,9 @@
-// ========================================
 // 型定義
-// ========================================
 
 // スケジュール上の空き時間
 export type FreeTime = {
-  start: string; // 例 "14:40"
-  end: string; // 例 "15:20"
+  start: string; // "14:40"
+  end: string; //"15:20"
   durationMinutes: number;
 };
 
@@ -15,8 +13,7 @@ export type RestDecisionInput = {
   usualSleepStart: string; // 例 "23:30"
 
   // ② 直近の休息終了時刻
-  // 今日まだ休息していない場合は null
-  lastRestTime: string | null;
+  lastRestTime: string | null;   // 今日まだ休息していない場合は null
 
   // ③ 現在時刻
   currentTime: string;
@@ -50,19 +47,17 @@ export type RestDecisionResult = {
   reasonCode: RestReasonCode;
 };
 
-// ========================================
 // 調整可能な判定パラメータ
-// ========================================
 
 // 標準の休息時間
 const RECOMMENDED_REST_MINUTES = 15;
 
 // 直近の休息
-const RECENT_REST_MINUTES = 60;
-const LONG_TIME_SINCE_REST_MINUTES = 120;
+const RECENT_REST_MINUTES = 60; // COTEXTUALISE
+const LONG_TIME_SINCE_REST_MINUTES = 120; //
 
 // 就寝前
-const NO_REST_BEFORE_SLEEP_MINUTES = 120;
+const NO_REST_BEFORE_SLEEP_MINUTES = 120; // COTEXTUALISE
 
 // 午後の優先時間帯
 const PREFERRED_START_MINUTES = 13 * 60; // 13:00
@@ -71,14 +66,9 @@ const PREFERRED_END_MINUTES = 16 * 60; // 16:00
 // この点数以上なら休息を提案
 const REST_RECOMMEND_THRESHOLD = 2;
 
-// ========================================
 // 時刻関係の関数
-// ========================================
-
-// "14:30" → 870
 function timeToMinutes(time: string): number {
   const [hours, minutes] = time.split(":").map(Number);
-
   return hours * 60 + minutes;
 }
 
@@ -89,13 +79,10 @@ function minutesBetween(
 ): number {
   const startMinutes = timeToMinutes(start);
   const endMinutes = timeToMinutes(end);
-
   let difference = endMinutes - startMinutes;
-
   if (difference < 0) {
     difference += 24 * 60;
   }
-
   return difference;
 }
 
@@ -116,9 +103,7 @@ function addMinutesToTime(
   ).padStart(2, "0")}`;
 }
 
-// ========================================
 // 空き時間関係
-// ========================================
 
 // 15分以上休める空き時間だけ取得
 function getAvailableFreeTimes(
@@ -141,7 +126,6 @@ function calculateFreeTimeScore(
   const startMinutes = timeToMinutes(freeTime.start);
   const currentMinutes = timeToMinutes(currentTime);
 
-  // 13:00〜16:00なら優先
   if (
     startMinutes >= PREFERRED_START_MINUTES &&
     startMinutes <= PREFERRED_END_MINUTES
@@ -172,7 +156,6 @@ function selectBestFreeTime(
   if (freeTimes.length === 0) {
     return null;
   }
-
   const scoredFreeTimes = freeTimes.map(
     (freeTime) => ({
       freeTime,
@@ -199,9 +182,7 @@ function selectBestFreeTime(
   return scoredFreeTimes[0].freeTime;
 }
 
-// ========================================
-// 休息しない場合の結果
-// ========================================
+// 休息できない場合の結果
 
 function noRestResult(
   reasonCode: RestReasonCode,
@@ -217,23 +198,18 @@ function noRestResult(
   };
 }
 
-// ========================================
 // メインの休息判定
-// ========================================
-
 export function decideRestTiming(
   input: RestDecisionInput,
 ): RestDecisionResult {
-  const {
+  const { // Extract inputs
     usualSleepStart,
     lastRestTime,
     currentTime,
     freeTimes,
   } = input;
 
-  // ======================================
-  // STEP 1：禁止条件
-  // ======================================
+  // STEP 1：仮眠を取れるかの条件確認
 
   // 15分以上の空き時間があるか
   const availableFreeTimes =
@@ -272,16 +248,9 @@ export function decideRestTiming(
     }
   }
 
-  // ======================================
   // STEP 2：休息必要度スコア
-  // ======================================
-
   let needScore = 0;
-
-  // --------------------------------------
   // ① 直近の休息
-  // --------------------------------------
-
   if (lastRestTime === null) {
     // 今日まだ休んでいない
     needScore += 1;
@@ -295,14 +264,11 @@ export function decideRestTiming(
       minutesSinceLastRest >=
       LONG_TIME_SINCE_REST_MINUTES
     ) {
-      needScore += 1;
+      needScore += 1; // This weightting is wiered
     }
   }
 
-  // --------------------------------------
   // ② 現在時刻
-  // --------------------------------------
-
   const currentMinutes =
     timeToMinutes(currentTime);
 
@@ -313,10 +279,7 @@ export function decideRestTiming(
     needScore += 1;
   }
 
-  // ======================================
   // STEP 3：休息が必要か
-  // ======================================
-
   if (needScore < REST_RECOMMEND_THRESHOLD) {
     return noRestResult(
       "NO_REST_NEEDED",
@@ -324,10 +287,7 @@ export function decideRestTiming(
     );
   }
 
-  // ======================================
   // STEP 4：最適な空き時間を選ぶ
-  // ======================================
-
   const selectedFreeTime =
     selectBestFreeTime(
       availableFreeTimes,
@@ -341,10 +301,7 @@ export function decideRestTiming(
     );
   }
 
-  // ======================================
   // STEP 5：結果を返す
-  // ======================================
-
   const recommendedStart =
     selectedFreeTime.start;
 

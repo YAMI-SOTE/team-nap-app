@@ -1,9 +1,5 @@
 /**
- * "休息スコア" (0–100) for a set of naps. Shared by the personal stats,
- * the team stats, the team ranking, and the Home team score so they never
- * drift apart.
- *
- *   napCount·15 + avgWakeStars·8 + avgFocusDelta, clamped to 0–100
+ * "休息スコア" (0–100): napCount·15 + avgWakeStars·8 + avgFocusDelta, clamped to 0–100
  */
 type ScoreInput = { wakeStars: number; focusDeltaPt: number };
 
