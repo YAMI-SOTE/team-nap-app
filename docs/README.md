@@ -14,11 +14,12 @@ docs/
 
 ## はじめての人へ（読む順番）
 
-1. [product/requirements.md](./product/requirements.md) — このアプリが何をするか
-2. [design/architecture.md](./design/architecture.md) — 全体の構成
-3. [development/setup.md](./development/setup.md) — 手元で動かす
-4. [testing/test-account.md](./testing/test-account.md) — ログインして触ってみる
-5. [development/commit-conventions.md](./development/commit-conventions.md) — コミット・PR を出す前に
+1. [product/product-philosophy.md](./product/product-philosophy.md) — なぜ・誰のために作るか
+2. [product/requirements.md](./product/requirements.md) — このアプリが何をするか
+3. [design/architecture.md](./design/architecture.md) — 全体の構成
+4. [development/setup.md](./development/setup.md) — 手元で動かす
+5. [testing/test-account.md](./testing/test-account.md) — ログインして触ってみる
+6. [development/commit-conventions.md](./development/commit-conventions.md) — コミット・PR を出す前に
 
 ## やりたいことから探す
 
@@ -40,7 +41,8 @@ docs/
 
 | ドキュメント | 内容 |
 | --- | --- |
-| [requirements.md](./product/requirements.md) | **ドラフト** — 背景・スコープ・機能要件 / 非機能要件（現行実装から逆算）・残タスク |
+| [product-philosophy.md](./product/product-philosophy.md) | **ドラフト** — 背景・課題・ビジョン・提供価値・設計方針・プロダクトゴール・ターゲットとペルソナ・外部フィードバック |
+| [requirements.md](./product/requirements.md) | **ドラフト** — スコープ・機能要件（API とアプリの利用可否）/ 非機能要件・前提・残タスク |
 | [core-user-flow.md](./product/core-user-flow.md) | **ドラフト** — 画面マップと主要フロー（初回 / コアループ / チーム / 通知 / 統計 / 設定） |
 
 ## design/ — どう作られているか
