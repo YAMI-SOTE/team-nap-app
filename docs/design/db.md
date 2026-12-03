@@ -20,7 +20,7 @@ Backend API  ──(Prisma 7 + @prisma/adapter-pg)──▶  PostgreSQL
 > `MemberActivity`。マイグレーションは **13 本**（§10）。
 >
 > 唯一まだ永続化していないのは realtime 在席ハブ（`src/realtime/hub.ts`、
-> プロセス内の WebSocket 接続集合）と、休息提案の履歴テーブル
+> プロセス内の WebSocket 接続集合）と、仮眠の提案の履歴テーブル
 > （`RestRecommendation`、§5.2）です。
 
 ---
@@ -219,7 +219,7 @@ erDiagram
 ### 4.2 今後の予定（未実装）
 
 > 睡眠設定は `Onboarding` の列、スケジュールは `CalendarEvent`（4.1）として
-> 実装済みのため、専用テーブルは作りません。休息提案の履歴だけが未実装です。
+> 実装済みのため、専用テーブルは作りません。仮眠の提案の履歴だけが未実装です。
 
 ```mermaid
 erDiagram
@@ -353,7 +353,7 @@ SHA-256 ハッシュのみ保存します（`src/services/session.service.ts`）
 インデックス: `@@index([userId, date])`。1 日 1 件などの制約はありません
 （1 日に何度でも記録可）。
 
-記録フロー: 休憩タイマー終了 → 評価画面で `POST /api/v1/naps`
+記録フロー: 仮眠タイマー終了 → 評価画面で `POST /api/v1/naps`
 （`wakeStars` + `focusDeltaPt` を含む）→ サービス層が `generateNapAdvice()`
 （Ollama、失敗時 `nap-advice.service.ts` の `buildAdvice()` ルールベース）で
 `aiAdvice` を生成して保存 → ふりかえり画面が `GET /api/v1/naps/:id` で本文を
@@ -374,7 +374,7 @@ SHA-256 ハッシュのみ保存します（`src/services/session.service.ts`）
 | wakeAt    | DateTime   | 起床予定 = `startedAt` + タイマーの分数 |
 | createdAt | DateTime   | `now()` |
 
-- 休憩タイマーの開始 / 再開で `PUT /api/v1/rest/session { plannedMinutes }`
+- 仮眠タイマーの開始 / 再開で `PUT /api/v1/rest/session { plannedMinutes }`
   が upsert、終了 / キャンセル / 画面離脱 / `POST /naps` で `DELETE` が削除。
 - `wakeAt` を 30 分以上過ぎた行は「アプリが落ちて終了できなかった」とみなし、
   次回読み出し時に無視 + 掃除する（`activeNapSession()`）。
@@ -385,7 +385,7 @@ SHA-256 ハッシュのみ保存します（`src/services/session.service.ts`）
 
 ユーザー 1 人のスケジュール 1 件 1 行（`src/services/schedule.service.ts`）。
 スケジュール画面の CRUD（`/api/v1/schedule/events`）と、当日ビュー・空き時間
-計算（休息提案 `rest-recommendation.service`／ホームの「次の空き時間」）が
+計算（仮眠の提案 `rest-recommendation.service`／ホームの「次の空き時間」）が
 同じ行を読みます。以前は全ユーザー共有のインメモリ配列でした
 （`20260903024003_calendar_events` で永続化）。
 
@@ -504,7 +504,7 @@ User と Team を関連付ける中間テーブルです（旧称 `TeamMember`�
 
 ### 5.2 今後の予定
 
-RestRecommendation（休息提案の履歴・受諾フラグ）は未実装です。仮眠の記録は
+RestRecommendation（仮眠の提案の履歴・受諾フラグ）は未実装です。仮眠の記録は
 `NapRecord`、スケジュールは `CalendarEvent`、睡眠設定・通知トグル・カレンダー
 連携状態は `Onboarding` の列として実装済み（「5.1 実装済み」参照）。
 `reasonCode` は `rest-decision.service.ts` の `RestReasonCode`
@@ -521,7 +521,7 @@ RestRecommendation（休息提案の履歴・受諾フラグ）は未実装で�
 
 ### 今後追加する場合の例
 
-`User` にリレーションを足しつつ、休息提案の履歴だけを段階的に追加する想定。
+`User` にリレーションを足しつつ、仮眠の提案の履歴だけを段階的に追加する想定。
 スケジュールは `CalendarEvent`、睡眠設定は `Onboarding` の列、仮眠セッションは
 `NapSession` として実装済みなので専用モデルは作らない。
 
@@ -712,7 +712,7 @@ TeamMembership     作成 / 参加 / 離脱 / 改名 / 在席ステータス / r
 次に追加を検討:
 
 ```text
-RestRecommendation （休息提案の履歴・受諾フラグ。判定ロジック自体は rest-decision.service に存在）
+RestRecommendation （仮眠の提案の履歴・受諾フラグ。判定ロジック自体は rest-decision.service に存在）
 ```
 
 まだインメモリなのは realtime 在席ハブ（`src/realtime/hub.ts`）だけ。
@@ -733,8 +733,8 @@ RestRecommendation （休息提案の履歴・受諾フラグ。判定ロジッ�
 ## 14. 今後追加を検討するデータ
 
 ```text
-RestRecommendation（休息提案の履歴・受諾フラグ）
-RestScoreHistory  （休息スコアの推移）
+RestRecommendation（仮眠の提案の履歴・受諾フラグ）
+RestScoreHistory  （仮眠スコアの推移）
 RestFeedback      （AI アドバイスへのフィードバック）
 ```
 

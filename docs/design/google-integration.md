@@ -292,7 +292,7 @@ EAS ビルドでは `mobile/.env` は読まれない。`eas env:set --environmen
 
 ## 7. 既存機能への影響
 
-- **空き時間 / 休息提案**: `schedule.service` は `CalendarEvent` を読むだけ
+- **空き時間 / 仮眠の提案**: `schedule.service` は `CalendarEvent` を読むだけ
   なので、実イベントが入れば自動で反映される（コード変更不要）。
 - **`/settings/calendar/google/disconnect`**: `GoogleAccount` 削除 ＋
   `source: "google"` の `CalendarEvent` 全削除（後者は既に実装済み）。

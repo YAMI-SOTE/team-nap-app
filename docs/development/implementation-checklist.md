@@ -98,7 +98,7 @@ Next Action:
   - `/ai/personal-comment` `/ai/team-comment` も失敗時フォールバック（旧: 502）
   - `docker compose up` で end-to-end 検証済み（`ollama list` にモデル / `/ai/personal-comment` が生成文 / Home headline が canned と変わる / `POST /naps` の `aiAdvice` が Gemma 出力）
 - **チームの数値が実データに**（PR #50）
-  - `lib/rest-score.ts` に休息スコア式を集約。`services/team-nap-stats.service.ts` の
+  - `lib/rest-score.ts` に仮眠スコア式を集約。`services/team-nap-stats.service.ts` の
     `aggregateTeamWeek()` / `teamWeek()` が週次 per-member 集計を提供
   - `team.service` の `rankingSnapshot` / `teamSummarySnapshot`、`home.service` の
     固定 `teamScore`、`stats.service.getTeamStats` のゼロ埋めをすべて `NapRecord` 由来に置換
@@ -148,10 +148,11 @@ Next Action:
 | P1 | **本番インフラ** — VPS・ドメイン・HTTPS（Caddy 設定済み）・バックアップ・死活監視・エラー追跡 | [split-deployment.md](../deployment/split-deployment.md) §2 C-6 |
 | P2 | **CI が無い** — PR ごとに backend `tsc`/`test`、mobile `tsc` を回す GitHub Actions（現状は PR タイトル検査のみ）。**テストは `DATABASE_URL` が必須**（値はダミーで可）なので CI の env に設定する | §2 / §6 |
 | P2 | `helmet` なし / CORS 全開放 — iOS アプリには影響しないので、Web 版を公開するときに対応 | §22 |
-| P2 | チーム共通の空きスロット交差計算が無い — `getNextFreeSlot` は呼び出しユーザー基準まで。自動チーム提案の前提 | 追加分 |
-| P2 | 休息スコアに文脈が無い（「先週より」が回数比較、集中度 before = 50 固定など）— v1 は表示の誤解をなくす最小限、式の見直しはリリース後 | §21 |
+| P2 | チーム共通の空きスロット交差計算が無い — `getNextFreeSlot` は呼び出しユーザー基準まで。自動チーム提案の前提。**v1 の仮眠判定ロジック改善に含める** | 追加分 |
+| P2 | **英語 UI** — 画面の文言・通知・エラーメッセージ・AI コメントを日本語 / 英語の 2 言語に対応（英国のユーザー向け）。タイムゾーン（現状 JST 固定）の扱いも決める（[requirements.md](../product/requirements.md) §2.2） | — |
+| P2 | 仮眠スコアに文脈が無い（「先週より」が回数比較、集中度 before = 50 固定など）— v1 は表示の誤解をなくす最小限、式の見直しはリリース後 | §21 |
 | P3 | `RestRecommendation` 永続化（提案履歴・受諾フラグのテーブル。`decideRestTiming` は動くが履歴なし） | §21 |
-| P3 | `napCutoffHour`（設定値）が `decideRestTiming` に未反映 | — |
+| P2 | `napCutoffHour`（設定値）が `decideRestTiming` に未反映 — **v1 の仮眠判定ロジック改善に含める**（[requirements.md](../product/requirements.md) §2.2） | — |
 | P3 | root `LICENSE` が空（0 バイト） | §1 |
 | P3 | 既定 `gemma4:e2b` は ~8GB RAM / 2CPU 必要。足りないホストは `OLLAMA_MODEL=gemma3:1b`（日本語やや粗い） | 対応表 |
 | P3 | `sanitizeModelOutput` が接頭辞リーク（「【コメント】…」）を除去しない — `^【.*?】` を strip（要再確認） | 追加分 |
@@ -475,7 +476,7 @@ npx prisma generate
 
 次段階（未実装）:
 
-* [ ] RestRecommendation（休息提案の履歴・受諾フラグ。P3）
+* [ ] RestRecommendation（仮眠の提案の履歴・受諾フラグ。P3）
 
 Relation確認（全て確認済み）:
 
@@ -603,7 +604,7 @@ Mobile → Backend → Ollama → Gemma
 
 # 16. AI Recommendation Architecture
 
-現状: 休息判定は **ルールエンジン**（`rest-decision.service.ts` / `decideRestTiming`）。
+現状: 仮眠判定は **ルールエンジン**（`rest-decision.service.ts` / `decideRestTiming`）。
 Gemma は判定文の言い換えのみ。以下を Remaining Task として棚卸しする。
 
 * [x] `rest-recommendation.service.ts`（存在。実データ連携済み）
@@ -614,7 +615,7 @@ Gemma は判定文の言い換えのみ。以下を Remaining Task として棚�
 * [x] AI Timeout / Error handling（`OLLAMA_TIMEOUT_MS` ＋ 全経路フォールバック）
 * [x] チームレベルの提案（Home「みんなを誘う」→ `NapProposalSheet` → `/teams/nap-suggestion`。手動・空きスロット非連動）
 * [ ] Recommendation persistence（未実装 = RestRecommendation テーブル。P3）
-* [ ] `napCutoffHour`（設定値）を `decideRestTiming` に反映（P3）
+* [ ] `napCutoffHour`（設定値）を `decideRestTiming` に反映（P2・v1 の仮眠判定ロジック改善）
 * [ ] 空きスロット連動の**自動**チーム提案（現状は手動のみ）
 
 ---
@@ -722,7 +723,7 @@ Component へ整理する（`mobile/src/components/` / `components/ui/`）。
 * [x] チーム仮眠提案（`/teams/nap-suggestion`。手動）
 * [x] メンバーの選択アイコン表示（全ロースターに `avatar` を通す。PR #40）
 * [x] Team平均 / サマリー（`NapRecord` 由来。`teamWeek()`。PR #50）
-* [x] Rest ranking（実メンバーを週次休息スコア順。`getTeamRanking`。PR #50）
+* [x] Rest ranking（実メンバーを週次仮眠スコア順。`getTeamRanking`。PR #50）
 * [x] Team notification の永続化（`Notification` モデル + migration。PR #52）
 
 ---

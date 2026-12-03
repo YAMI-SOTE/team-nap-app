@@ -7,7 +7,7 @@
 
 - チームをつくる / 招待コードで参加する / チームを抜ける
 - チーム設定（名前変更、メンバー一覧、招待コード表示）
-- 自分の在席ステータス（作業中 / 休憩中）の取得・更新
+- 自分の在席ステータス（作業中 / 仮眠中）の取得・更新
 - メンバー詳細（進行中の仮眠「あと◯分」を含む）と「起きて」「休んで」のナッジ送信
 - 今週の Team Nap サマリー・仮眠上手ランキング（`NapRecord` 由来の実データ）
 
@@ -167,7 +167,7 @@ WebSocket は `/api/v1/realtime`（`src/realtime/hub.ts`）。§11 参照。
 | `getCurrentTeam(userId)` | チーム設定。未加入なら `null`。 |
 | `getMyStatus(userId)` | 自分の `activity` を `MemberStatus` に写像。未加入は 404。 |
 | `getTeamSummary(userId)` | `teamWeek()`（今週 / 先週）から達成率・差分・日次バー・提案文・達成メッセージを組み立てる（未加入は `null`）。 |
-| `getTeamRanking(userId)` | 実メンバーを今週の休息スコア降順で返す（未加入は `null`）。 |
+| `getTeamRanking(userId)` | 実メンバーを今週の仮眠スコア降順で返す（未加入は `null`）。 |
 
 `teamWeek()` は `src/services/team-nap-stats.service.ts`。チームメンバーの
 その週の `NapRecord` を集計し、per-member 週スコア（`lib/rest-score.ts` の式）・
@@ -219,7 +219,7 @@ normalizeCode(code)   →  英数字以外を除去し大文字化。"NAP-4821" 
 
 ### 6.1a ライブ仮眠セッション（`NapSession`）
 
-`src/services/nap-session.service.ts`。休憩タイマー画面が自分のセッションを
+`src/services/nap-session.service.ts`。仮眠タイマー画面が自分のセッションを
 publish し、teammate の「あと◯分」カードのソースになる。
 
 | API | 動作 |
@@ -384,7 +384,7 @@ curl -s -XPOST $BASE/teams/join -H "authorization: Bearer $NEW" \
   ステータス）は `deriveMemberStatus` 経由に統一。画面ごとに判定が食い違わない。
 - モバイル: `services/realtime.ts`（グローバル `WebSocket`、指数バックオフ再接続）
   + `RealtimeProvider`（サインイン中だけ接続）。Home / Team 画面はこの
-  スナップショットを取得済みデータに上書きする。休憩画面の mount/unmount で
+  スナップショットを取得済みデータに上書きする。仮眠画面の mount/unmount で
   `setMyStatus("resting" | "online")`。
 
 ## 12. メンバー管理

@@ -69,7 +69,7 @@ member_joined | team_nap_suggestion`。
 
 **アラーム本体は端末側のローカル通知**（`services/push.ts` の
 `scheduleNapEndAlarm`）。理由は、仮眠中の端末はロックされていてアプリが
-バックグラウンドにあり、休憩画面の JS タイマーは動いていないから。**アプリが
+バックグラウンドにあり、仮眠画面の JS タイマーは動いていないから。**アプリが
 閉じていても確実に鳴るのはローカル通知だけ。**
 
 サーバ側の `nap-end.job` は 30 秒ごとに `wakeAt` を過ぎた `NapSession` を拾い、
