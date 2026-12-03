@@ -131,7 +131,7 @@ Next Action:
 | `nap_ended` / `weekly_review` が型とアイコンだけで producer 不在 | 端末側ローカルアラーム + `nap-end.job` / `weekly-review.job` を追加 |
 | メンバー詳細の「あと◯分」が固まったまま | `invalidate` で再取得 + 30 秒ごとにローカルで減算 |
 
-### 残タスク（優先度つき・2026-12-01 更新）
+### 残タスク（優先度つき・2026-12-03 更新）
 
 **P1 = App Store リリースに必須（12/20 までに完了）。** 詳細と日程は §25。
 
@@ -145,8 +145,12 @@ Next Action:
 | P1 | **`ensureUser` / `DEV_USER_ID` / `currentUserId()` の削除**（現行経路では未到達の旧開発用コード） | §22 |
 | P1 | **Sign in with Apple**（Google ログインを v1 で出す場合のみ。Apple ガイドライン 4.8）— 出さない場合は Google ログインを UI から隠す | §25 |
 | P1 | **プッシュ通知の APNs キー登録**（`eas credentials`）と TestFlight での配信確認 — コードは実装済み、EAS project id も `app.json` に設定済み | [notifications.md](../design/notifications.md) |
+| P1 | **通知の個別トグルが効かない** — 設定画面の 4 つのトグル（`notifyNapSuggestion` / `notifyNapEnd` / `notifyTeamNapSuggestion` / `notifyWakeSupport`）は保存されるだけで、`addNotification`・プッシュ送信のどこからも参照されていない。OFF にしても通知が届く | [requirements.md](../product/requirements.md) §5 FR-Z9 / FR-C4 |
+| P1 | **起床サポートを OFF にできない** — `TeamMembership.wakeAssistEnabled` を変える API・画面が無く常に ON。設定画面の「メンバーからの起床サポート」は別の値（`notifyWakeSupport`）を保存するだけ。トグルを `wakeAssistEnabled` に統合する | [requirements.md](../product/requirements.md) §5 FR-T9 |
 | P1 | **本番インフラ** — VPS・ドメイン・HTTPS（Caddy 設定済み）・バックアップ・死活監視・エラー追跡 | [split-deployment.md](../deployment/split-deployment.md) §2 C-6 |
 | P2 | **CI が無い** — PR ごとに backend `tsc`/`test`、mobile `tsc` を回す GitHub Actions（現状は PR タイトル検査のみ）。**テストは `DATABASE_URL` が必須**（値はダミーで可）なので CI の env に設定する | §2 / §6 |
+| P2 | **パスワード変更画面が無い** — アカウント画面の「パスワードを変更」は再設定フローへ移るだけ。API（`/auth/password`）は実装済みなので、それを呼ぶ画面を作る（今はメール送信が無いため本番で変更できない） | [requirements.md](../product/requirements.md) §5 FR-A8 |
+| P2 | **他端末のログアウト（`logout-others`）の画面が無い** — 「1 アカウント = 1 端末」で締め出されたとき、メール送信が無いと元の端末以外から復帰できない | [requirements.md](../product/requirements.md) §5 FR-A6 |
 | P2 | `helmet` なし / CORS 全開放 — iOS アプリには影響しないので、Web 版を公開するときに対応 | §22 |
 | P2 | チーム共通の空きスロット交差計算が無い — `getNextFreeSlot` は呼び出しユーザー基準まで。自動チーム提案の前提。**v1 の仮眠判定ロジック改善に含める** | 追加分 |
 | P2 | **英語 UI** — 画面の文言・通知・エラーメッセージ・AI コメントを日本語 / 英語の 2 言語に対応（英国のユーザー向け）。タイムゾーン（現状 JST 固定）の扱いも決める（[requirements.md](../product/requirements.md) §2.2） | — |
@@ -154,6 +158,8 @@ Next Action:
 | P3 | `RestRecommendation` 永続化（提案履歴・受諾フラグのテーブル。`decideRestTiming` は動くが履歴なし） | §21 |
 | P2 | `napCutoffHour`（設定値）が `decideRestTiming` に未反映 — **v1 の仮眠判定ロジック改善に含める**（[requirements.md](../product/requirements.md) §2.2） | — |
 | P3 | root `LICENSE` が空（0 バイト） | §1 |
+| P3 | チームスコアの評価（good / normal / needs_improvement）を API は返すが、画面で使っていない — 表示するか、要件から外す | [requirements.md](../product/requirements.md) §5 FR-H5 |
+| P3 | 参加・公開範囲を本人が選べる機能（誘いを断る、在席・仮眠状況を見せない、ランキングに参加しない）とランキングの見せ方 — プロダクト方針 D8。リリース後 | [requirements.md](../product/requirements.md) §8 #18 / #19 |
 | P3 | 既定 `gemma4:e2b` は ~8GB RAM / 2CPU 必要。足りないホストは `OLLAMA_MODEL=gemma3:1b`（日本語やや粗い） | 対応表 |
 | P3 | `sanitizeModelOutput` が接頭辞リーク（「【コメント】…」）を除去しない — `^【.*?】` を strip（要再確認） | 追加分 |
 | P3 | mobile 側のテストが無い（`mobile/` に test runner 未設定） | 追加分 |
@@ -470,7 +476,7 @@ npx prisma generate
 * [x] NapRecord（仮眠記録 ＋ `aiAdvice`）
 * [x] CalendarEvent（per-user 予定。`source` = manual / google、`externalId`）
 * [x] Team（`inviteCode` / `inviteCodeNormalized` unique）
-* [x] TeamMembership（`activity` / `wakeAssistEnabled` / `role`）
+* [x] TeamMembership（`activity` / `wakeAssistEnabled` / `role`）※ `wakeAssistEnabled` を変更する手段が無い（P1）
 * [x] NapSession / Notification / PushToken
 * [x] GoogleAccount（Google トークンを AES-256-GCM で暗号化保存）
 
@@ -672,7 +678,8 @@ Component へ整理する（`mobile/src/components/` / `components/ui/`）。
 
 * [x] User registration（`POST /auth/signup`）
 * [x] Login（`POST /auth/login`）
-* [x] Logout（`POST /auth/logout` + `logout-others`）
+* [x] Logout（`POST /auth/logout`）
+* [ ] `logout-others` の画面（API のみ実装済み。P2）
 * [x] Auth Middleware（`authenticate`、無認証 401 確認）
 * [x] Mobile Auth state（`AuthContext` / expo-secure-store）
 * [x] Password reset（`/auth/password-reset/{request,confirm}`）
