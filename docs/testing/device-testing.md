@@ -459,6 +459,7 @@ HTTPS が前提**（Tailscale URL はテスター側にも Tailscale が要る�
 Tailscale を管理専用に残したまま API を公開する具体策（Cloudflare Tunnel /
 Tailscale Funnel / Caddy）と、フロントを Vercel に分離する手順・ランブックは
 [split-deployment.md](../deployment/split-deployment.md)。
+※ 現在はフロント・バックエンドとも Vercel ではホストしていない（Vercel 構成は案のみ）。
 
 | 方法 | テスターの操作 | 対応 OS | 費用 / 前提 |
 | --- | --- | --- | --- |
