@@ -5,7 +5,21 @@
 Express + Prisma + PostgreSQL（API）、Ollama 上の Gemma（AI コメント生成）で
 構成する。
 
+<p align="center">
+  <img src="mobile/assets/adaptive-icon.png" alt="TEAM NAP" width="140" />
+  <img src="mobile/assets/characters/cat-sleeping/4.png" alt="昼寝中の猫" height="140" />
+  <img src="mobile/assets/characters/cat-idle/4.png" alt="通知を知らせる猫" height="140" />
+  <img src="mobile/assets/characters/cat-team.png" alt="チームの猫" height="140" />
+</p>
+
 ## システム構成
+
+<p align="center">
+  <img src="docs/images/system-architecture.svg" alt="システム構成図: Mobile (Expo) → Backend (Express) → PostgreSQL / Ollama" width="720" />
+</p>
+
+<details>
+<summary>テキスト版</summary>
 
 ```text
 ┌─────────────┐   REST /api/v1/*  (Bearer)   ┌──────────────────────────┐
@@ -21,6 +35,8 @@ Express + Prisma + PostgreSQL（API）、Ollama 上の Gemma（AI コメント�
                                                              └──────────────────┘
 ```
 
+</details>
+
 Mobile は PostgreSQL / Ollama に直接アクセスせず、必ず Backend API を経由する。
 全体像とレイヤリングは [docs/design/architecture.md](docs/design/architecture.md)。
 
@@ -35,10 +51,6 @@ team-nap-app/
 ├── compose.yaml   Docker Compose（backend / db / ollama / ollama-pull）
 └── README.md
 ```
-
-> モノレポだが npm workspaces ではない。依存は `backend/` と `mobile/` で
-> **別々に** `npm install` する。**ルートに `package.json` は無い**ので、
-> `npm` 系コマンドは必ず `backend/` か `mobile/` の中で実行する。
 
 ## クイックスタート
 
