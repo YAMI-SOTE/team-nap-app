@@ -38,7 +38,7 @@ Team Nap の Express + TypeScript API サーバー（`backend/`）。全体像�
 | ホーム | `GET /home/summary`、`GET /home/member-status` | — |
 | スケジュール | `GET /schedule/day`、`POST/PUT/DELETE /schedule/events[/:id]` | — |
 | 仮眠 | `GET /naps/history`、`GET /naps/:id`、`POST /naps` | [db.md](./db.md) |
-| 休息判定 / ライブ仮眠 | `POST /rest/decision`、`PUT/DELETE /rest/session` | [team-feature.md](./team-feature.md) §6 |
+| 仮眠判定 / ライブ仮眠 | `POST /rest/decision`、`PUT/DELETE /rest/session` | [team-feature.md](./team-feature.md) §6 |
 | 統計 | `GET /stats` | — |
 | チーム | `GET /teams/{summary,ranking,me/status}`、`POST /teams[/join]`、`PUT /teams[/me/status]`、`POST /teams/nap-suggestion`、`GET /teams/members/:id`、`POST /teams/members/:id/{wake,rest}`、`DELETE /teams/members/:id` | [team-feature.md](./team-feature.md) |
 | 通知 | `GET /notifications`、`POST /notifications/read-all`、`POST /notifications/:id/read`、`POST/DELETE /notifications/token` | [notifications.md](./notifications.md) |

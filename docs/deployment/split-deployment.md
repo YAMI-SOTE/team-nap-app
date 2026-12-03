@@ -1,10 +1,14 @@
 # 分離デプロイ — Vercel フロント + VPS バックエンド（公開構成）
 
+> **現状（2026-12 時点）: フロント（Web）・バックエンドとも Vercel ではホストしていない。**
+> この文書は**構成案・手順書**であり、現在稼働している構成ではない。v1 のリリース対象は
+> iOS（App Store）のみで、Web 版は対象外（[implementation-checklist.md](../development/implementation-checklist.md)）。
+> バックエンドはそもそも Vercel ではなく VPS（Docker Compose）で動かす前提。
+> `mobile/vercel.json` は将来 Web 版を出すときのために置いてあるだけ。
+
 一般ユーザーが **Tailscale に入らずに** Web / ネイティブアプリから API を使えるようにするための構成。
-もともとはハッカソン審査用に作った構成なので、**本番として常時公開する前に
+**本番として常時公開する前に
 §2「C-6」の本番チェックリストを必ず満たす**こと。
-DB・Ollama・Backend API は今の 8GB VPS に残し、**Web フロントだけ Vercel** に
-出して独自ドメインを付ける。ネイティブ（EAS ビルド）も同じ公開 API を指す。
 
 前提の VPS 手順は [setup.md「本番デプロイ（VPS）」](../development/setup.md#本番デプロイvps) に
 あるので、ここでは **差分（公開・分離）だけ** を書く。Google 連携を使う場合は

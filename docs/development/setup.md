@@ -104,6 +104,7 @@ EXPO_PUBLIC_API_URL=http://localhost:3000/api/v1
 > 構成（Tailscale を管理専用に残したまま API を公開する 3 案 / Vercel 設定 /
 > 8GB RAM 試算 / 本番公開チェックリスト / デプロイ・リリース ランブック）は
 > [split-deployment.md](../deployment/split-deployment.md) を参照。
+> ※ これは構成案。**現在はフロント・バックエンドとも Vercel ではホストしていない。**
 >
 > **本番 DB では `npm run db:seed` を実行しない**（シードアカウントのパスワードは
 > 公開済み → [test-account.md](../testing/test-account.md)）。

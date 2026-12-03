@@ -1,11 +1,60 @@
 # TEAM-NAP-APP
 
-チームメンバーの休息・睡眠・スケジュール情報をもとに、最適な休息タイミングを
-提案するモバイルアプリケーション。React Native / Expo（モバイル）、Node.js /
-Express + Prisma + PostgreSQL（API）、Ollama 上の Gemma（AI コメント生成）で
-構成する。
+> **仮眠から始める、チームの生産性向上アプリ。**
+
+「ねむい…でも言い出しにくい」。Team Nap は、仲間同士で仮眠に誘い合うきっかけを
+つくり、短時間の仮眠を習慣にすることで、集中力を高めながら
+**「休むことを認め合えるチーム文化」** をつくるモバイルアプリです。
+
+<p align="center">
+  <img src="mobile/assets/adaptive-icon.png" alt="TEAM NAP" width="140" />
+  <img src="mobile/assets/characters/cat-sleeping/4.png" alt="昼寝中の猫" height="140" />
+  <img src="mobile/assets/characters/cat-idle/4.png" alt="通知を知らせる猫" height="140" />
+  <img src="mobile/assets/characters/cat-team.png" alt="チームの猫" height="140" />
+</p>
+
+## なぜ Team Nap か
+
+### 課題: 休息の必要性と、休みにくさのギャップ
+
+短い仮眠は集中力やパフォーマンスを高める。それでも多くの人が、**自分だけ休む
+ことにためらいを感じている**。「自分は休みにくい」と感じる一方で、「周りには休んでほしい」と思っている。
+**この認識のズレが、休憩・仮眠を妨げている。**
+
+### ビジョン
+
+日中の眠気や集中力の低下に対する答えは、**短い仮眠**。
+足りないのは仮眠の効果ではなく、仕事中に「仮眠する」と言い出せるきっかけだ。
+
+Team Nap は、仲間同士で仮眠に誘い合うきっかけをつくり、
+**仮眠を個人の判断から、チームの文化へ** 変えていく。
+
+### 使い方
+
+| STEP | 内容 |
+| --- | --- |
+| 1. **あなたの今を AI がチェック** | 睡眠リズムや今日の予定、直近の仮眠から、休むべきタイミングと空き時間を提案。AI が今の仮眠状況にコメントする |
+| 2. **仲間を仮眠に誘ってみる** | 「15 分みんなで仮眠しませんか？」とチームに提案。一人では休みにくい空気を、みんなで変える |
+| 3. **短く、しっかりパワーナップ** | 15 分タイマーで仮眠。仮眠中はチームに「仮眠中」と表示され、起床はアラームでお知らせ |
+| 4. **仮眠をみんなの習慣に変える** | 仮眠の記録やチームの仮眠状況（達成率・集中度の変化・ランキング）を共有し、休むことを認め合える職場をつくる |
+
+### 提供価値
+
+- 仲間同士で仮眠に誘い合うことで、**仕事中でも休みやすいきっかけ**をつくる
+- 短時間の仮眠を習慣化し、**午後の集中力やパフォーマンス向上**を支える
+- 休むことを個人の判断ではなく、**チームで認め合える文化**に変える
 
 ## システム構成
+
+React Native / Expo（モバイル）、Node.js / Express + Prisma + PostgreSQL（API）、
+Ollama 上の Gemma（AI コメント生成）で構成する。
+
+<p align="center">
+  <img src="docs/images/system-architecture.svg" alt="システム構成図: Mobile (Expo) → Backend (Express) → PostgreSQL / Ollama" width="720" />
+</p>
+
+<details>
+<summary>テキスト版</summary>
 
 ```text
 ┌─────────────┐   REST /api/v1/*  (Bearer)   ┌──────────────────────────┐
@@ -21,6 +70,8 @@ Express + Prisma + PostgreSQL（API）、Ollama 上の Gemma（AI コメント�
                                                              └──────────────────┘
 ```
 
+</details>
+
 Mobile は PostgreSQL / Ollama に直接アクセスせず、必ず Backend API を経由する。
 全体像とレイヤリングは [docs/design/architecture.md](docs/design/architecture.md)。
 
@@ -35,10 +86,6 @@ team-nap-app/
 ├── compose.yaml   Docker Compose（backend / db / ollama / ollama-pull）
 └── README.md
 ```
-
-> モノレポだが npm workspaces ではない。依存は `backend/` と `mobile/` で
-> **別々に** `npm install` する。**ルートに `package.json` は無い**ので、
-> `npm` 系コマンドは必ず `backend/` か `mobile/` の中で実行する。
 
 ## クイックスタート
 
