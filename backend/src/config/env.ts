@@ -14,6 +14,11 @@ const envSchema = z.object({
   PORT: z.coerce.number().int().positive().default(3000),
   HOST: z.string().min(1).default("0.0.0.0"),
 
+  // Log output format (src/lib/logger.ts). `json` = one JSON object per
+  // line, for jq / log services. `text` = short human-readable lines.
+  // Defaults to json in production, text elsewhere.
+  LOG_FORMAT: z.enum(["json", "text"]).optional(),
+
   // AI comment generation (Ollama). Default `gemma4:e2b` (~7.2GB) for the
   // best Japanese wording. It needs ~8GB RAM / 2 CPU and generates in
   // ~24s warm (cold model load can be ~45-60s), so OLLAMA_TIMEOUT_MS is
@@ -109,6 +114,11 @@ if (!parsed.success) {
   process.exit(1);
 }
 
-export const env = parsed.data;
+export const env = {
+  ...parsed.data,
+  LOG_FORMAT:
+    parsed.data.LOG_FORMAT ??
+    (parsed.data.NODE_ENV === "production" ? "json" : "text"),
+};
 
 export type Env = typeof env;
