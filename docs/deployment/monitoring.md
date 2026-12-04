@@ -7,6 +7,7 @@
 | リクエストごとの応答時間 | `request-logger.middleware.ts` の JSON ログ | §1 |
 | ルート別 p50 / p95 | `scripts/latency-report.mjs`（または jq） | §2 |
 | 遅い DB クエリ | Prisma の `slow_query` 警告ログ | §3 |
+| 死活・応答時間 | `GET /api/v1/health` + UptimeRobot | §4 |
 
 ---
 
@@ -99,3 +100,36 @@ jq だけで済ませたい場合:
   | jq -s '[.[] | select(.event == "slow_query")] | group_by(.query)
       | map({query: .[0].query, count: length, maxMs: (map(.ms) | max)}) | sort_by(-.count)'
 ```
+
+---
+
+## 4. 死活監視（`/api/v1/health`）
+
+`GET /api/v1/health` は Postgres に `SELECT 1`（タイムアウト 2 秒）を投げ、API が実際に応答できるかを返す。
+
+```jsonc
+// 200 OK
+{"status":"ok","service":"team-nap-api","timestamp":"…","uptimeSec":86400,"checks":{"db":{"status":"ok","ms":2}}}
+// 503 Service Unavailable（DB に届かない）
+{"status":"error", … ,"checks":{"db":{"status":"error","ms":2001,"error":"timeout"}}}
+```
+
+- `error` は `timeout` / `unreachable` のみ（公開エンドポイントなので詳細は返さない）。詳細は `health_db_error` ログに出る
+- Ollama はチェックしない（落ちても AI はルールベースの文面にフォールバックするため、API 全体を不健康扱いにしない）
+- `Cache-Control: no-store` なので Caddy や CDN を挟んでも毎回サーバーまで届く
+
+### UptimeRobot の設定（無料プランで可）
+
+1. <https://uptimerobot.com> でアカウント作成 → **+ New monitor**
+2. Monitor type: **HTTP(s) - Keyword**（ステータスコードに加えて本文も確認できる）
+   - URL: `https://<API_DOMAIN>/api/v1/health`
+   - Keyword: `"status":"ok"`、**Alert when keyword not exists**
+   - Interval: 5 分（無料プランの最短）
+3. Alert contacts にメール（＋任意で Slack / Discord の Webhook）を追加
+4. 作成後、モニター詳細画面の **Response time** グラフで応答時間の推移を確認する。
+   ふだんは数十 ms 程度。急に跳ね上がったら §2 の p95 と §5 のサーバー負荷を確認する
+5. 任意: **Status page** を作るとチームで稼働状況を共有できる
+
+> TestFlight テスト開始から審査完了までは、通知を止めないこと（implementation-checklist）。
+
+代替: Better Stack Uptime、Healthchecks.io、Cronitor なども同じ URL を登録すればよい。
