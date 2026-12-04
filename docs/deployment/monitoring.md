@@ -5,6 +5,7 @@
 | 何を見るか | 仕組み | 節 |
 |---|---|---|
 | リクエストごとの応答時間 | `request-logger.middleware.ts` の JSON ログ | §1 |
+| ルート別 p50 / p95 | `scripts/latency-report.mjs`（または jq） | §2 |
 
 ---
 
@@ -31,3 +32,41 @@ GET /api/v1/home/summary 200 4.2ms
 docker compose -f compose.yaml -f deploy/compose.prod.yaml logs backend --no-log-prefix --since 1h \
   | grep '^{' | jq 'select(.event == "request" and .ms > 500)'
 ```
+
+---
+
+## 2. ルート別 p50 / p95
+
+`backend/scripts/latency-report.mjs` が JSON ログを読み、ルート別に p50 / p95 / p99 / max / 5xx 件数を出す。
+依存パッケージなし（Node だけで動く）。JSON 以外の行は無視する。
+
+```bash
+# VPS 上で直近 24 時間分（backend コンテナ内の node を使う）
+docker compose -f compose.yaml -f deploy/compose.prod.yaml logs backend --no-log-prefix --since 24h \
+  | docker compose -f compose.yaml -f deploy/compose.prod.yaml exec -T backend node scripts/latency-report.mjs --min-count 5
+
+# 手元で、保存したログファイルから
+cd backend && npm run -s logs:latency -- app.log
+```
+
+```text
+route                        count    p50     p95     p99      max  5xx
+---------------------------  -----  -----  ------  ------  -------  ---
+POST /api/v1/ai/comment         42  21000ms  38000ms  52000ms  60000ms    3
+GET /api/v1/home/summary      1830    6ms    41ms    95ms    310ms    0
+```
+
+オプション: `--min-count N`（件数が少ないルートを隠す）、`--sort p95|p50|count|route`、`--json`。
+
+jq だけで済ませたい場合:
+
+```bash
+… logs backend --no-log-prefix --since 24h | grep '^{' \
+  | jq -s '[.[] | select(.event == "request")] | group_by(.method + " " + .route)
+      | map((map(.ms) | sort) as $s | {route: (.[0].method + " " + .[0].route), count: ($s|length),
+            p50: $s[(($s|length) * 0.50 | ceil) - 1], p95: $s[(($s|length) * 0.95 | ceil) - 1]})
+      | sort_by(-.p95)'
+```
+
+監視サービス（Datadog / Grafana Loki / Better Stack など）に送る場合も、JSON 1 行をそのまま取り込めば
+`route` でグループ化して `ms` のパーセンタイルを出せる。
