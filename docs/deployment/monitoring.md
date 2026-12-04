@@ -6,6 +6,7 @@
 |---|---|---|
 | リクエストごとの応答時間 | `request-logger.middleware.ts` の JSON ログ | §1 |
 | ルート別 p50 / p95 | `scripts/latency-report.mjs`（または jq） | §2 |
+| 遅い DB クエリ | Prisma の `slow_query` 警告ログ | §3 |
 
 ---
 
@@ -70,3 +71,31 @@ jq だけで済ませたい場合:
 
 監視サービス（Datadog / Grafana Loki / Better Stack など）に送る場合も、JSON 1 行をそのまま取り込めば
 `route` でグループ化して `ms` のパーセンタイルを出せる。
+
+---
+
+## 3. Prisma の遅いクエリ
+
+`backend/src/lib/prisma.ts` で設定。
+
+| 環境変数 | デフォルト | 内容 |
+|---|---|---|
+| `PRISMA_LOG_QUERIES` | 開発 `true` / それ以外 `false` | Prisma 標準の `log: ["query"]`。全 SQL を出す |
+| `SLOW_QUERY_MS` | `200` | これを超えた操作を `slow_query` 警告として記録（test 以外の全環境） |
+
+```text
+# text
+[slow query] NapRecord.findMany 342ms (> 200ms)
+# json
+{"time":"…","level":"warn","event":"slow_query","query":"NapRecord.findMany","ms":342,"thresholdMs":200}
+```
+
+開発中に SQL がうるさい場合は `backend/.env` に `PRISMA_LOG_QUERIES=false`。
+
+本番で遅いクエリを集計:
+
+```bash
+… logs backend --no-log-prefix --since 24h | grep '^{' \
+  | jq -s '[.[] | select(.event == "slow_query")] | group_by(.query)
+      | map({query: .[0].query, count: length, maxMs: (map(.ms) | max)}) | sort_by(-.count)'
+```

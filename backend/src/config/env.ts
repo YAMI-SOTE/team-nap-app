@@ -45,6 +45,15 @@ const envSchema = z.object({
   // Postgres connection string for Prisma.
   DATABASE_URL: z.string().min(1, "DATABASE_URL is required"),
 
+  // Prisma query logging (src/lib/prisma.ts). PRISMA_LOG_QUERIES prints
+  // every SQL statement (defaults to on in development only). Any query
+  // slower than SLOW_QUERY_MS is always logged as a `slow_query` warning.
+  PRISMA_LOG_QUERIES: z
+    .enum(["true", "false", "1", "0"])
+    .optional()
+    .transform((v) => (v === undefined ? undefined : v === "true" || v === "1")),
+  SLOW_QUERY_MS: z.coerce.number().int().positive().default(200),
+
   // Caller identity fallback for routes that are not behind `authenticate`
   // and receive no `X-User-Id` header. Matches `prisma/seed.ts`.
   DEV_USER_ID: z
@@ -119,6 +128,8 @@ export const env = {
   LOG_FORMAT:
     parsed.data.LOG_FORMAT ??
     (parsed.data.NODE_ENV === "production" ? "json" : "text"),
+  PRISMA_LOG_QUERIES:
+    parsed.data.PRISMA_LOG_QUERIES ?? parsed.data.NODE_ENV === "development",
 };
 
 export type Env = typeof env;
