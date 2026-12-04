@@ -7,6 +7,10 @@ import { z } from "zod";
  * typed, validated `env` object from here instead of touching
  * `process.env` directly.
  */
+/** Treat `VAR=` (e.g. compose `${VAR:-}`) the same as unset. */
+const emptyAsUndefined = <T extends z.ZodType>(schema: T) =>
+  z.preprocess((v) => (v === "" ? undefined : v), schema);
+
 const envSchema = z.object({
   NODE_ENV: z
     .enum(["development", "production", "test"])
@@ -76,6 +80,19 @@ const envSchema = z.object({
   // Optional substring filter for the tracer, e.g. "/teams" to trace only
   // team routes. Empty = trace every route.
   DEBUG_API_FLOW_SCOPE: z.string().min(1).optional(),
+
+  // --- Sentry (error tracking + tracing) ---------------------------------
+  // Optional. Unset SENTRY_DSN = Sentry fully disabled. See
+  // src/instrument.ts and docs/deployment/monitoring.md.
+  SENTRY_DSN: emptyAsUndefined(z.string().url().optional()),
+  // Defaults to NODE_ENV.
+  SENTRY_ENVIRONMENT: emptyAsUndefined(z.string().min(1).optional()),
+  // e.g. the git SHA, to tie errors to a deploy.
+  SENTRY_RELEASE: emptyAsUndefined(z.string().min(1).optional()),
+  // Fraction of requests traced (0–1). 0.1 = 10%.
+  SENTRY_TRACES_SAMPLE_RATE: emptyAsUndefined(
+    z.coerce.number().min(0).max(1).default(0.1),
+  ),
 
   // --- Google OAuth + Calendar --------------------------------------------
   // All optional. The whole feature stays dormant (Google login rejected

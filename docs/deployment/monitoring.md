@@ -9,6 +9,7 @@
 | 遅い DB クエリ | Prisma の `slow_query` 警告ログ | §3 |
 | 死活・応答時間 | `GET /api/v1/health` + UptimeRobot | §4 |
 | サーバーの CPU / メモリ / ディスク | Netdata（`deploy/compose.monitoring.yaml`） | §5 |
+| エラー・トレース | Sentry（`backend/src/instrument.ts`） | §6 |
 
 ---
 
@@ -188,3 +189,51 @@ free -h                    # ホストのメモリ・スワップ
 df -h /                    # ディスク残量
 docker system df           # Docker が使っているディスク
 ```
+
+---
+
+## 6. エラー追跡・トレース（Sentry）
+
+`backend/src/instrument.ts` で設定。`SENTRY_DSN` が未設定（または空）なら何もしないので、
+ローカル開発やテストでは送信されない。
+
+| 環境変数 | デフォルト | 内容 |
+|---|---|---|
+| `SENTRY_DSN` | なし（無効） | Sentry プロジェクトの DSN |
+| `SENTRY_ENVIRONMENT` | `NODE_ENV` | Sentry 上の environment |
+| `SENTRY_RELEASE` | なし | デプロイの識別子（git SHA 推奨） |
+| `SENTRY_TRACES_SAMPLE_RATE` | `0.1` | トレースするリクエストの割合（0〜1） |
+
+### 何が送られるか
+
+- **エラー**: ルートで起きた 5xx・想定外の例外（4xx の `HttpError` は送らない）、
+  キャッチされなかった例外・Promise の reject（バックグラウンドジョブを含む）
+- **トレース**: サンプリングされたリクエストごとに、Express ミドルウェア・ルート・Prisma・`pg` の
+  スパンが入る。どの処理で時間がかかったかを Sentry の **Performance / Traces** で確認できる。
+  `/api/v1/health` は UptimeRobot のアクセスで枠を使い切らないようにトレースしない
+- **送らないもの**: リクエストボディ（パスワード・メモ等）、Cookie、クエリ文字列、
+  `Authorization` などのヘッダー、IP アドレス。ヘッダーは `user-agent` / `content-type` /
+  `content-length` だけ
+
+### 仕組み
+
+OpenTelemetry で `http` / Express / Prisma を計測するため、アプリより先に読み込む必要がある。
+`package.json` の `start` / `dev` で `node --import ./dist/instrument.js`（開発は `tsx watch --import ./src/instrument.ts`）
+として先読みしている。`server.ts` から import すると ESM では間に合わないので、そうしないこと。
+
+### 本番での設定手順
+
+1. <https://sentry.io> でプロジェクトを作成（Platform: **Node.js / Express**）→ DSN をコピー
+2. リポジトリ直下の `.env` に `SENTRY_DSN=…` を追加（`deploy/compose.prod.yaml` が backend に渡す）
+3. デプロイ時にリリースを付ける:
+
+   ```bash
+   SENTRY_RELEASE=$(git rev-parse --short HEAD) \
+     docker compose -f compose.yaml -f deploy/compose.prod.yaml up -d --build
+   ```
+
+4. Sentry の **Alerts** で「新しい issue が出たら通知」をメール / Slack に設定
+5. 動作確認: 一時的に DB を止める（`docker compose stop db`）→ ログイン → 500 が Sentry に届くか確認 → `docker compose start db`
+
+無料プラン（Developer）はエラー 5k / 月、トレースの上限もあるので、
+トラフィックが増えたら `SENTRY_TRACES_SAMPLE_RATE` を下げる。
