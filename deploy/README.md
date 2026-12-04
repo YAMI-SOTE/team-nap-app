@@ -9,6 +9,7 @@ Postgres / Ollama / バックエンドの生ポート（3000）はホストに�
 | --- | --- |
 | `Caddyfile` | Caddy の設定。サイトは環境変数の `{$API_DOMAIN}` 1 つだけで、`reverse_proxy backend:3000` と gzip 圧縮を行う。WebSocket（`/api/v1/realtime`）も追加設定なしでそのまま通る。 |
 | `compose.prod.yaml` | Compose のオーバーレイ。`caddy`（80/443）を追加し、`backend` / `db` / `ollama` の `ports:` 公開を外し、`NODE_ENV=production` を強制する。 |
+| `compose.monitoring.yaml` | 任意のオーバーレイ。Netdata でホストとコンテナごとの CPU / メモリ / ディスクを監視する（`127.0.0.1:19999` のみ公開）。手順は [`docs/deployment/monitoring.md`](../docs/deployment/monitoring.md) §5。 |
 | `.env.prod.example` | **リポジトリ root** に `.env` としてコピーして使う（`backend/.env` ではない）。`API_DOMAIN`・`NODE_ENV`・`OLLAMA_MODEL`・`OLLAMA_TIMEOUT_MS`、任意で `POSTGRES_PASSWORD` を設定する。 |
 
 ## 使い方

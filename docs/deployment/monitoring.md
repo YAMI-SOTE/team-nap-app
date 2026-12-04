@@ -8,6 +8,7 @@
 | ルート別 p50 / p95 | `scripts/latency-report.mjs`（または jq） | §2 |
 | 遅い DB クエリ | Prisma の `slow_query` 警告ログ | §3 |
 | 死活・応答時間 | `GET /api/v1/health` + UptimeRobot | §4 |
+| サーバーの CPU / メモリ / ディスク | Netdata（`deploy/compose.monitoring.yaml`） | §5 |
 
 ---
 
@@ -133,3 +134,57 @@ jq だけで済ませたい場合:
 > TestFlight テスト開始から審査完了までは、通知を止めないこと（implementation-checklist）。
 
 代替: Better Stack Uptime、Healthchecks.io、Cronitor なども同じ URL を登録すればよい。
+
+---
+
+## 5. サーバーの CPU / メモリ / ディスク
+
+Ollama を API・Postgres と同じ VPS に置くと、モデルのロードでメモリの大半を使う
+（`gemma4:e2b` で約 8GB、`gemma3:1b` でも約 1GB）。メモリ不足で OOM Kill されたり、
+スワップで API 全体が遅くなったりするので、ホストとコンテナ単位の使用量を見えるようにしておく。
+
+### Netdata を起動
+
+```bash
+docker compose -f compose.yaml -f deploy/compose.prod.yaml -f deploy/compose.monitoring.yaml up -d
+```
+
+- ダッシュボードには認証がないため `127.0.0.1:19999` にだけ公開している。SSH トンネルで開く:
+
+  ```bash
+  ssh -L 19999:localhost:19999 <user>@<vps>   # → http://localhost:19999
+  ```
+
+- ホスト全体の CPU / RAM / ディスク / ネットワークに加え、`backend` / `db` / `ollama` コンテナごとの
+  CPU・メモリも見られる（docker.sock を読み取り専用でマウントしてコンテナ名を表示）
+- 使用メモリは 100〜200MB 程度。8GB の VPS でも問題ない
+- Linux の VPS 用の設定。Docker Desktop（macOS / Windows）では `/:/host/root:ro,rslave` が
+  `path / is mounted on / but it is not a shared or slave mount` で失敗する。手元で試すときは
+  `,rslave` を外し、`/etc/*` と `/var/log` のマウントも外したオーバーライドを重ねる
+
+### アラート通知
+
+Netdata には RAM 不足・ディスク残量・CPU 高負荷・OOM Kill などのアラートが最初から入っている。
+通知を受け取るには Netdata Cloud（無料）に接続する:
+
+1. <https://app.netdata.cloud> でサインアップ → Space の **Connect Nodes** で token と room id を確認
+2. リポジトリ直下の `.env` に `NETDATA_CLAIM_TOKEN` / `NETDATA_CLAIM_ROOMS` を設定（`deploy/.env.prod.example` 参照）
+3. 上の `up -d` を再実行 → Cloud 側の通知設定でメール / Slack / Discord を選ぶ
+
+特に見るべきもの:
+
+| 指標 | 目安 | 対処 |
+|---|---|---|
+| RAM 使用率 | 常時 85% 超 | `OLLAMA_MODEL=gemma3:1b` に下げる / Ollama を別サーバーへ / VPS を増強 |
+| OOM Kill | 1 回でも | `docker compose logs ollama` で `signal: killed` を確認 |
+| ディスク残量 | 20% 未満 | `docker system df` → 古いイメージ・ビルドキャッシュを `docker image prune` |
+| CPU | AI 生成中以外で常時 80% 超 | §2 の p95 と照らし合わせてボトルネックを探す |
+
+### Netdata を入れない場合の簡易確認
+
+```bash
+docker stats --no-stream   # コンテナごとの CPU / メモリ
+free -h                    # ホストのメモリ・スワップ
+df -h /                    # ディスク残量
+docker system df           # Docker が使っているディスク
+```
