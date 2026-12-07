@@ -4,6 +4,7 @@
 |---|---|---|---|
 | `backend` | 1.2GB | 464MB | マルチステージ化。本番依存だけを入れる |
 | `migrate`（新規） | — | 1.2GB | マイグレーション / シード用。サーバーには常駐しない |
+| `ollama` | 7.2GB（`ollama/ollama:latest`） | 244MB | CPU 専用。CUDA / Jetson ライブラリを除外 |
 
 数値は Docker Desktop の `docker images` 表示（展開後のディスク使用量）。
 
@@ -43,3 +44,14 @@ db (healthy) → migrate (正常終了) → backend
 
 `docker compose exec backend npm run db:seed` は使えない（backend イメージに tsx と Prisma CLI がない）。
 ローカル（Docker なし）の `npm start` / `npm run db:*` は従来どおり。
+
+## ollama（`ollama/Dockerfile`）
+
+公式イメージの `/usr/lib/ollama/cuda_*`（NVIDIA CUDA v12 / v13、Jetson 用）を削除し、
+同じ `ollama` バイナリと CPU 用ライブラリを素の Ubuntu 24.04 に載せている。
+サーバーに GPU がないので、Ollama はこれらを一度も読み込んでいなかった。
+モデルは従来どおり `ollama_data` ボリュームにあり、作り直しは不要。
+
+- Ollama の更新: `docker compose build --pull ollama ollama-pull`（`latest` はキャッシュされるため）
+- GPU のあるサーバーに移す場合は、`compose.yaml` の `ollama` / `ollama-pull` を
+  `image: ollama/ollama:latest` に戻す
