@@ -5,7 +5,6 @@ import { log, routeKey } from "../lib/logger.js";
 
 /**
  * One log line per request.
- *
  * - text: `GET /api/v1/home/summary 200 4ms`
  * - json: `{"time":…,"level":"info","event":"request","method":"GET",
  *          "route":"/api/v1/home/summary","path":"/api/v1/home/summary",
@@ -16,7 +15,7 @@ import { log, routeKey } from "../lib/logger.js";
  * from both fields so tokens never end up in logs.
  */
 export const requestLogger: RequestHandler = (req, res, next) => {
-  if (env.NODE_ENV === "test") {
+  if (env.NODE_ENV === "test") { // Works only in test
     next();
     return;
   }
