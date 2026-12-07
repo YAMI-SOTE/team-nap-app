@@ -1,6 +1,6 @@
 # テスト用アカウント
 
-`npm run db:seed`（Compose なら `docker compose exec backend npm run db:seed`）で
+`npm run db:seed`（Compose なら `docker compose run --rm migrate npm run db:seed`）で
 投入されます。何度実行しても同じ状態に戻ります（upsert）。
 
 > 機能ごとの手順は [testing-guide.md](./testing-guide.md) を参照。

@@ -97,7 +97,7 @@ docker compose up --build
 cd mobile && npm install && npx expo start
 
 # 3. 必要なら開発データ（テストアカウント + チーム）
-docker compose exec backend npm run db:seed
+docker compose run --rm migrate npm run db:seed
 ```
 
 `mobile/.env`（`mobile/.env.example` をコピー）:

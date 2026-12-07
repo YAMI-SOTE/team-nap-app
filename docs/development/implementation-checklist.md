@@ -530,7 +530,7 @@ npm run db:seed
 * [x] `npx prisma generate` がDocker build中に成功する
 * [x] `npm run build` がDocker build中に成功する
 * [x] `dist/server.js` が存在する
-* [x] 起動時に `prisma migrate deploy` が走る（`npm start` = `prisma migrate deploy && node dist/server.js`）
+* [x] 起動時に `prisma migrate deploy` が走る（Compose の `migrate` サービス。`backend` はその完了後に起動）
 
 ---
 

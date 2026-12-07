@@ -30,6 +30,28 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
+  # Applies pending Prisma migrations, then exits. Runs on every `up`;
+  # with nothing new it prints "No pending migrations to apply." in ~1s.
+  # It uses the `migrate` stage of backend/Dockerfile, which keeps the
+  # Prisma CLI and tsx so the backend image doesn't have to. Seed with:
+  #   docker compose run --rm migrate npm run db:seed
+  migrate:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      target: migrate
+
+    restart: "no"
+
+    environment:
+      DATABASE_URL: postgresql://teamnap:teamnap_dev@db:5432/teamnap
+
+    depends_on:
+      db:
+        condition: service_healthy
 
   ollama:
     image: ollama/ollama:latest
