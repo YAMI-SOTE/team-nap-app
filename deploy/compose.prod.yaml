@@ -23,6 +23,11 @@ services:
     ports: !reset []
     environment:
       NODE_ENV: production
+      # Error tracking + tracing (optional; empty = disabled). See
+      # docs/deployment/monitoring.md §6.
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      SENTRY_RELEASE: ${SENTRY_RELEASE:-}
+      SENTRY_TRACES_SAMPLE_RATE: ${SENTRY_TRACES_SAMPLE_RATE:-0.1}
 
   db:
     ports: !reset []

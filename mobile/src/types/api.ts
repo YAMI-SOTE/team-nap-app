@@ -3,6 +3,8 @@ export interface HealthResponse {
   status: "ok";
   service: string;
   timestamp: string;
+  uptimeSec?: number;
+  checks?: { db: { status: "ok" | "error"; ms: number } };
 }
 
 export interface AuthUser {

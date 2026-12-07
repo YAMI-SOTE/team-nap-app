@@ -7,12 +7,21 @@ import { z } from "zod";
  * typed, validated `env` object from here instead of touching
  * `process.env` directly.
  */
+/** Treat `VAR=` (e.g. compose `${VAR:-}`) the same as unset. */
+const emptyAsUndefined = <T extends z.ZodType>(schema: T) =>
+  z.preprocess((v) => (v === "" ? undefined : v), schema);
+
 const envSchema = z.object({
   NODE_ENV: z
     .enum(["development", "production", "test"])
     .default("development"),
   PORT: z.coerce.number().int().positive().default(3000),
   HOST: z.string().min(1).default("0.0.0.0"),
+
+  // Log output format (src/lib/logger.ts). `json` = one JSON object per
+  // line, for jq / log services. `text` = short human-readable lines.
+  // Defaults to json in production, text elsewhere.
+  LOG_FORMAT: z.enum(["json", "text"]).optional(),
 
   // AI comment generation (Ollama). Default `gemma4:e2b` (~7.2GB) for the
   // best Japanese wording. It needs ~8GB RAM / 2 CPU and generates in
@@ -40,6 +49,15 @@ const envSchema = z.object({
   // Postgres connection string for Prisma.
   DATABASE_URL: z.string().min(1, "DATABASE_URL is required"),
 
+  // Prisma query logging (src/lib/prisma.ts). PRISMA_LOG_QUERIES prints
+  // every SQL statement (defaults to on in development only). Any query
+  // slower than SLOW_QUERY_MS is always logged as a `slow_query` warning.
+  PRISMA_LOG_QUERIES: z
+    .enum(["true", "false", "1", "0"])
+    .optional()
+    .transform((v) => (v === undefined ? undefined : v === "true" || v === "1")),
+  SLOW_QUERY_MS: z.coerce.number().int().positive().default(200),
+
   // Caller identity fallback for routes that are not behind `authenticate`
   // and receive no `X-User-Id` header. Matches `prisma/seed.ts`.
   DEV_USER_ID: z
@@ -62,6 +80,19 @@ const envSchema = z.object({
   // Optional substring filter for the tracer, e.g. "/teams" to trace only
   // team routes. Empty = trace every route.
   DEBUG_API_FLOW_SCOPE: z.string().min(1).optional(),
+
+  // --- Sentry (error tracking + tracing) ---------------------------------
+  // Optional. Unset SENTRY_DSN = Sentry fully disabled. See
+  // src/instrument.ts and docs/deployment/monitoring.md.
+  SENTRY_DSN: emptyAsUndefined(z.string().url().optional()),
+  // Defaults to NODE_ENV.
+  SENTRY_ENVIRONMENT: emptyAsUndefined(z.string().min(1).optional()),
+  // e.g. the git SHA, to tie errors to a deploy.
+  SENTRY_RELEASE: emptyAsUndefined(z.string().min(1).optional()),
+  // Fraction of requests traced (0–1). 0.1 = 10%.
+  SENTRY_TRACES_SAMPLE_RATE: emptyAsUndefined(
+    z.coerce.number().min(0).max(1).default(0.1),
+  ),
 
   // --- Google OAuth + Calendar --------------------------------------------
   // All optional. The whole feature stays dormant (Google login rejected
@@ -109,6 +140,13 @@ if (!parsed.success) {
   process.exit(1);
 }
 
-export const env = parsed.data;
+export const env = {
+  ...parsed.data,
+  LOG_FORMAT:
+    parsed.data.LOG_FORMAT ??
+    (parsed.data.NODE_ENV === "production" ? "json" : "text"),
+  PRISMA_LOG_QUERIES:
+    parsed.data.PRISMA_LOG_QUERIES ?? parsed.data.NODE_ENV === "development",
+};
 
 export type Env = typeof env;

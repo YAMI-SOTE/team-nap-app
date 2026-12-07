@@ -1,0 +1,53 @@
+# Optional overlay: host + per-container CPU / memory / disk monitoring
+# with Netdata. Especially useful when Ollama shares the VPS with the API
+# and Postgres — a model load can eat most of the RAM.
+#
+#   docker compose -f compose.yaml -f deploy/compose.prod.yaml \
+#     -f deploy/compose.monitoring.yaml up -d
+#
+# The dashboard has no login, so it is bound to 127.0.0.1 only. Open it
+# through an SSH tunnel:
+#
+#   ssh -L 19999:localhost:19999 <user>@<vps>   →  http://localhost:19999
+#
+# For alerts by e-mail / Slack / Discord, connect the agent to Netdata
+# Cloud (free tier) by setting NETDATA_CLAIM_TOKEN / NETDATA_CLAIM_ROOMS
+# in the repo-root .env. See docs/deployment/monitoring.md §5.
+
+services:
+  netdata:
+    image: netdata/netdata:stable
+    restart: unless-stopped
+    hostname: ${NETDATA_HOSTNAME:-team-nap-vps}
+    pid: host
+    ports:
+      - "127.0.0.1:19999:19999"
+    cap_add:
+      - SYS_PTRACE
+      - SYS_ADMIN
+    security_opt:
+      - apparmor:unconfined
+    environment:
+      NETDATA_CLAIM_TOKEN: ${NETDATA_CLAIM_TOKEN:-}
+      NETDATA_CLAIM_ROOMS: ${NETDATA_CLAIM_ROOMS:-}
+      NETDATA_CLAIM_URL: https://app.netdata.cloud
+    volumes:
+      - netdata_config:/etc/netdata
+      - netdata_lib:/var/lib/netdata
+      - netdata_cache:/var/cache/netdata
+      - /:/host/root:ro,rslave
+      - /etc/passwd:/host/etc/passwd:ro
+      - /etc/group:/host/etc/group:ro
+      - /etc/localtime:/etc/localtime:ro
+      - /etc/os-release:/host/etc/os-release:ro
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /var/log:/host/var/log:ro
+      # Read-only: lets Netdata label cgroups with container names
+      # (backend / db / ollama) instead of ids.
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+
+volumes:
+  netdata_config:
+  netdata_lib:
+  netdata_cache:
