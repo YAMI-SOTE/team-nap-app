@@ -95,7 +95,7 @@ prisma.config.ts   Prisma CLI 設定（schema / migrations / seed / datasource�
 | --- | --- |
 | `npm run dev` | `tsx` ウォッチ実行（`src/` を直接） |
 | `npm run build` | 型チェック + `dist/` へ出力 |
-| `npm start` | `prisma migrate deploy` 後に `dist/server.js`（Compose / 本番） |
+| `npm start` | `prisma migrate deploy` 後に `dist/server.js`（ローカル。Compose は `migrate` サービスが先に適用） |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm test` | `tsx --test` で `*.test.ts` |
 | `npm run db:generate` | `prisma generate` |
@@ -122,7 +122,7 @@ prisma.config.ts   Prisma CLI 設定（schema / migrations / seed / datasource�
 2. `npm run db:migrate -- --name <変更内容>` — マイグレーション作成 + 適用。
 3. `prisma/migrations/` を commit。
 
-Compose / 本番は `npm start` が `prisma migrate deploy` で自動適用。詳細は
+Compose / 本番は `migrate` サービスが `prisma migrate deploy` で自動適用。詳細は
 [db.md](./db.md)。ブランチ切り替えで `Drift detected` が出たときは
 [setup.md](../development/setup.md) のトラブルシュートを参照。
 

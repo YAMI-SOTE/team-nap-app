@@ -59,7 +59,7 @@ Team Nap を動かすための手順。チーム機能（ライブ在席・ナ�
 | コマンド | `docker compose up -d db` ＋ `cd backend && npm run dev` | リポジトリ root で `docker compose up -d --build` |
 | Ollama | 含まれない（AI は常にフォールバック） | `ollama` ＋ `ollama-pull` も起動し、`OLLAMA_MODEL` を pull → **LLM 生成文が出る** |
 | 反復の速さ | 速い（ホットリロード） | やや遅い（初回はモデル pull。既定 `gemma4:e2b` は ~7.2GB／~8GB RAM 必要。RAM が少なければ `OLLAMA_MODEL=gemma3:1b`＝~815MB） |
-| seed | `npm run db:seed` を自分で実行 | `docker compose exec backend npm run db:seed` を自分で実行（自動では走らない） |
+| seed | `npm run db:seed` を自分で実行 | `docker compose run --rm migrate npm run db:seed` を自分で実行（自動では走らない） |
 
 > 迷ったら **モード A**。チーム機能・スワイプ・ふりかえり画面の導線はすべて
 > モード A で確認できる（AI 文はルールベースになる）。**AI の生成文そのもの**を
@@ -124,7 +124,7 @@ docker compose logs -f ollama-pull         # "success" が出たら Ctrl-C
 docker compose exec ollama ollama list     # モデルが並ぶこと
 
 # シードは自動では走らない
-docker compose exec backend npm run db:seed
+docker compose run --rm migrate npm run db:seed
 ```
 
 - `backend` コンテナは `db` が healthy になれば起動する（`ollama-pull` は待たない）。
@@ -331,7 +331,7 @@ npx expo start -c             # Metro キャッシュをクリア
 | `EXPO_PUBLIC_API_URL is not configured` | `mobile/.env` 未作成、または Metro 未再起動 |
 | **IP が頻繁に変わる／社内・キャリア NW で LAN が届かない** | **Tailscale**（推奨）：Mac と端末の両方に Tailscale を入れ、`tailscale ip -4` の `100.x` を使う → `EXPO_PUBLIC_API_URL=http://100.x.x.x:3000/api/v1`、Metro も `exp://100.x.x.x:8081` で届く。ネットワークが変わっても固定。<br>または **tunnel**：Metro は `npx expo start --tunnel`（`@expo/ngrok` 導入を促される）。tunnel が張るのは Metro だけなので Backend は別途 `ngrok http 3000` し、その `https://xxxx.ngrok.app/api/v1` を `EXPO_PUBLIC_API_URL` に（`wss://` に自動変換） |
 | 認証必須ルートで 401 ばかり | ログインしていない。`/api/v1/{teams,notifications,onboarding,settings,...}` は Bearer 必須 |
-| チーム画面が空／`NAP-2001` で参加できない | seed 未実行。モード A: `cd backend && npm run db:seed`／モード B: `docker compose exec backend npm run db:seed` |
+| チーム画面が空／`NAP-2001` で参加できない | seed 未実行。モード A: `cd backend && npm run db:seed`／モード B: `docker compose run --rm migrate npm run db:seed` |
 | ふりかえりの AI 文がいつもルールベース（モード B のはず） | `docker compose exec ollama ollama list` にモデルが無い＝pull 未完了／失敗。`docker compose logs ollama-pull` を確認。`docker compose logs ollama` に `llama-server ... signal: killed` があれば RAM 不足＝`OLLAMA_MODEL=gemma3:1b` に切替 |
 
 ---
@@ -540,7 +540,7 @@ Apple の審査（TestFlight ベータ審査）が要るので、締め切りに
 
 - **サーバ側データ**（冪等）：
   - モード A → `cd backend && npm run db:seed`（完全初期化は `npm run db:reset`）
-  - モード B → `docker compose exec backend npm run db:seed`
+  - モード B → `docker compose run --rm migrate npm run db:seed`
 - 通知フィード・仮眠記録・スケジュール・チーム・設定はすべて Postgres 永続化。
   Backend を再起動しても消えない（`npm run db:reset` で初期化）。
 - **端末側**：各端末でログアウト。アイコン／アセットが古いときは `npx expo start -c`。

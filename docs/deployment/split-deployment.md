@@ -374,7 +374,7 @@ CPU スパイクが気になるなら **Ollama を止めて**定型文フォー�
 ### リリース前に
 
 1. `git pull && docker compose up -d --build`（VPS）。マイグレーションは
-   起動時 `prisma migrate deploy` で自動。
+   起動前に `migrate` サービスの `prisma migrate deploy` で自動。
 2. トンネル / Funnel が **常駐サービス**として自動再起動する状態か確認
    （`systemctl status cloudflared` など）。
 3. Vercel の Production デプロイが緑。`EXPO_PUBLIC_API_URL` が正しい値で

@@ -587,13 +587,13 @@ volumes:
 ```
 
 `backend` サービスは `db` の healthcheck が通ってから起動し、
-コンテナ起動時に `npm start`（＝ `prisma migrate deploy && node dist/server.js`）で
-未適用のマイグレーションを自動適用します。**シードは自動実行されません。**
+起動前にワンショットの `migrate` サービス（`backend/Dockerfile` の `migrate` ステージ）が
+`prisma migrate deploy` で未適用のマイグレーションを自動適用します。**シードは自動実行されません。**
 
 ```bash
 docker compose up -d --build          # 全サービス起動（初回のみ --build）
 docker compose ps                     # 状態確認
-docker compose exec backend npm run db:seed   # 開発データ投入（必要時）
+docker compose run --rm migrate npm run db:seed  # 開発データ投入（必要時）
 docker compose down                   # 停止（postgres_data は残る）
 ```
 
@@ -619,7 +619,7 @@ cd backend
 
 ```bash
 npx prisma validate       # schema の構文チェック
-npx prisma migrate deploy # 未適用マイグレーションの適用（本番 / npm start が内部で実行）
+npx prisma migrate deploy # 未適用マイグレーションの適用（Compose では migrate サービス、ローカルでは npm start が実行）
 ```
 
 ---
@@ -639,7 +639,7 @@ git add backend/prisma && git commit
 ```
 
 - 開発環境: `npm run db:migrate`（= `prisma migrate dev`）
-- 本番 / Compose: `prisma migrate deploy`（`npm start` が内部で実行）
+- 本番 / Compose: `prisma migrate deploy`（`migrate` サービスが実行）
 
 現在のマイグレーション（13）:
 

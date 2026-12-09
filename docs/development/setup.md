@@ -12,10 +12,10 @@ Repository root で:
 docker compose up --build          # backend / db / ollama / ollama-pull
 ```
 
-- `backend` コンテナは起動時に `prisma migrate deploy` を自動実行する
+- `backend` の起動前に `migrate` コンテナが `prisma migrate deploy` を自動実行する
   （マイグレーションの手動適用は不要）。
 - **シードは自動投入されない。** 必要なら:
-  `docker compose exec backend npm run db:seed`
+  `docker compose run --rm migrate npm run db:seed`
   （テストアカウント + チーム。一覧は [test-account.md](../testing/test-account.md)）。
 - Frontend の Expo は Compose では起動しない。別プロセスで:
 
@@ -150,8 +150,8 @@ OLLAMA_TIMEOUT_MS=60000
 docker compose up -d --build
 ```
 
-- `backend` コンテナは起動時に `prisma migrate deploy` を自動実行します
-  （`npm start` = `prisma migrate deploy && node dist/server.js`）。
+- `backend` の起動前に、ワンショットの `migrate` コンテナが `prisma migrate deploy` を
+  自動実行します（`backend` は `migrate` の正常終了を待って起動）。
   **手動マイグレーション不要。** `migrate dev` / `migrate reset` は
   開発専用なので VPS では絶対に実行しません（データ消失・drift の原因）。
 - `ollama-pull` ワンショットコンテナが `OLLAMA_MODEL` を `ollama_data`
@@ -292,9 +292,9 @@ Mobile → Backend が疎通している。
 - `Invalid environment variables` で Backend が即終了する
   - `backend/.env` の `DATABASE_URL` が未設定です。上記の値を設定してください。
 - Backend は起動するが DB 操作で `relation "Team" does not exist` などが出る
-  - マイグレーション未適用です。Compose なら再起動で `migrate deploy` が走ります。ローカルなら `npm run db:migrate` を実行してください。
+  - マイグレーション未適用です。Compose なら `docker compose up -d` で `migrate` が再実行されます。ローカルなら `npm run db:migrate` を実行してください。
 - チーム画面が空のまま / 招待コード `NAP-4821` で参加できない
-  - シード未投入です。`npm run db:seed`（Compose なら `docker compose exec backend npm run db:seed`）を実行してください。
+  - シード未投入です。`npm run db:seed`（Compose なら `docker compose run --rm migrate npm run db:seed`）を実行してください。
 - `EXPO_PUBLIC_API_URL is not configured`
   - `mobile/.env` が未設定、または Expo を再起動していない可能性があります。
 - Frontend の boot ログが Expo にだけ出て Docker に出ない
