@@ -5,6 +5,12 @@ import { useAuth } from "@/features/auth/AuthContext";
 
 /** Screens reachable without a session (all live under `(auth)`). */
 const PUBLIC_SCREENS = new Set(["login", "signup", "forgot-password"]);
+/**
+ * Public screens a signed-in user may still open: password reset is
+ * reached from Settings → アカウント → パスワードを変更, and from the reset
+ * mail's link, which may be opened on a device that is already signed in.
+ */
+const SIGNED_IN_ALLOWED = new Set(["forgot-password"]);
 
 /**
  * Enforces the auth gate on every navigation — including a directly-typed
@@ -12,6 +18,7 @@ const PUBLIC_SCREENS = new Set(["login", "signup", "forgot-password"]);
  * renders any route regardless of session.
  *
  *   signedOut  + not a public screen        → /login
+ *   signedIn   + /forgot-password            → stay
  *   signedIn   + onboarding not finished     → /onboarding
  *   signedIn   + finished + on auth/splash   → /home
  *
@@ -38,6 +45,7 @@ export function useProtectedRoute() {
     }
 
     // signedIn
+    if (SIGNED_IN_ALLOWED.has(leaf)) return;
     if (!user?.onboardingCompleted) {
       if (!onOnboarding) router.replace("/onboarding");
       return;

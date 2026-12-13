@@ -189,9 +189,9 @@ export default function AccountScreen() {
             ) : null}
           </View>
 
-          {/* Figma（node 733:5269）にある行。
-              TODO(backend): ログイン中専用の変更画面が無いため、
-              いまは再設定フロー（/forgot-password）へ送っている。 */}
+          {/* Figma（node 733:5269）にある行。メール（Resend）で再設定する
+              /forgot-password へ。ログイン中はメールアドレスが固定され、
+              再設定に成功するとこの端末もログアウトする。 */}
           <SettingsRow
             label="パスワードを変更"
             onPress={() => router.push("/forgot-password")}
