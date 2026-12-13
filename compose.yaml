@@ -20,6 +20,12 @@ services:
       # (~815MB, fits 4GB/1CPU). If no model can keep up, everything
       # falls back to rule-based copy. See docs/design/ai-development.md.
       OLLAMA_MODEL: ${OLLAMA_MODEL:-gemma4:e2b}
+      # Password-reset mail (Resend). Taken from the shell, or from a
+      # repo-root .env (as the deploy already does for API_DOMAIN).
+      # Empty = no mail, token only in the log. See backend/.env.example.
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      MAIL_FROM: ${MAIL_FROM:-Team Nap <onboarding@resend.dev>}
+      APP_WEB_URL: ${APP_WEB_URL:-}
 
     ports:
       - "3000:3000"

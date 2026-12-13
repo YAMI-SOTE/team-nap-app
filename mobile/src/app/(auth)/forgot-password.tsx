@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
   ScrollView,
@@ -10,8 +10,9 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 
+import { useAuth } from "@/features/auth/AuthContext";
 import { colors } from "@/theme/colors";
 import { spacing, radius } from "@/theme/spacing";
 import {
@@ -29,21 +30,54 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MIN_PASSWORD_LENGTH = 8;
 
 /**
- * "パスワードをお忘れですか？" — request a reset, then set a new password.
- * There is no mail infra yet, so outside production the API returns the
- * token in the response and we pre-fill it.
+ * "パスワードの再設定" — request a reset mail, then set a new password.
+ *
+ * Entry points:
+ *  - login screen "パスワードをお忘れですか？" (signed out)
+ *  - Settings → アカウント → パスワードを変更 (signed in: the email is
+ *    fixed to the account's own; success signs this device out because
+ *    the API revokes every session)
+ *  - the reset mail's link `/forgot-password?token=…`, which opens
+ *    straight on the new-password step
+ *
+ * Outside production the API also returns the token, which we pre-fill.
  */
 export default function ForgotPasswordScreen() {
   const router = useRouter();
+  const { status, user, signOut } = useAuth();
+  const signedIn = status === "signedIn" && user != null;
+  const params = useLocalSearchParams<{ token?: string }>();
+  const linkToken = typeof params.token === "string" ? params.token : "";
 
-  const [phase, setPhase] = useState<"request" | "confirm" | "done">("request");
-  const [email, setEmail] = useState("");
-  const [token, setToken] = useState("");
+  const [phase, setPhase] = useState<"request" | "confirm" | "done">(
+    linkToken ? "confirm" : "request",
+  );
+  const [email, setEmail] = useState(signedIn ? (user?.email ?? "") : "");
+  // Signed in: the reset always targets this account. Also covers the
+  // screen mounting before the session finished loading.
+  useEffect(() => {
+    if (signedIn && user) setEmail(user.email);
+  }, [signedIn, user]);
+  const [token, setToken] = useState(linkToken);
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(
+    linkToken ? "メールのリンクから開きました。新しいパスワードを設定してください。" : null,
+  );
+
+  const leave = () => {
+    if (signedIn) router.back();
+    else router.replace("/login");
+  };
+
+  // The reset revoked every session, this one included — clear it locally
+  // too (a background 401 may already have) before heading to login.
+  const finish = async () => {
+    if (status === "signedIn") await signOut();
+    router.replace("/login");
+  };
 
   const handleRequest = async () => {
     if (!EMAIL_REGEX.test(email.trim())) {
@@ -112,7 +146,9 @@ export default function ForgotPasswordScreen() {
               {phase === "request" ? (
                 <>
                   <Text style={styles.subtitle}>
-                    登録したメールアドレスを入力してください。
+                    {signedIn
+                      ? "このアカウントのメールアドレスに、再設定用のリンクを送ります。"
+                      : "登録したメールアドレスを入力してください。"}
                   </Text>
                   <Text style={styles.label}>メールアドレス</Text>
                   <TextInput
@@ -124,7 +160,7 @@ export default function ForgotPasswordScreen() {
                     keyboardType="email-address"
                     autoCapitalize="none"
                     autoCorrect={false}
-                    editable={!busy}
+                    editable={!busy && !signedIn}
                     testID="forgot-email-input"
                   />
                   <PrimaryButton
@@ -190,10 +226,12 @@ export default function ForgotPasswordScreen() {
 
               <TouchableOpacity
                 style={styles.backLink}
-                onPress={() => router.replace("/login")}
+                onPress={leave}
                 disabled={busy}
               >
-                <Text style={styles.backLinkText}>ログインに戻る</Text>
+                <Text style={styles.backLinkText}>
+                  {signedIn ? "戻る" : "ログインに戻る"}
+                </Text>
               </TouchableOpacity>
             </ScrollView>
         </KeyboardDismiss>
@@ -205,8 +243,8 @@ export default function ForgotPasswordScreen() {
         message="新しいパスワードでログインしてください。すべてのデバイスのログインは解除されています。"
         confirmLabel="ログインへ"
         hideCancel
-        onConfirm={() => router.replace("/login")}
-        onCancel={() => router.replace("/login")}
+        onConfirm={finish}
+        onCancel={finish}
       />
     </EntryBackground>
   );

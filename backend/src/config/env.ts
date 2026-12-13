@@ -70,6 +70,22 @@ const envSchema = z.object({
 
   // Lifetime of a password-reset token, in minutes (default 1 hour).
   PASSWORD_RESET_TTL_MINUTES: z.coerce.number().int().positive().default(60),
+  // Minimum gap between two reset mails for the same account, in seconds.
+  // A request inside the window is accepted (202) but sends nothing.
+  PASSWORD_RESET_COOLDOWN_SECONDS: z.coerce.number().int().min(0).default(60),
+
+  // --- Transactional mail (Resend) ----------------------------------------
+  // Unset RESEND_API_KEY → no mail is sent; the reset token is only logged
+  // (the pre-Resend behaviour). See docs/auth.md §4.
+  RESEND_API_KEY: emptyAsUndefined(z.string().min(1).optional()),
+  // Sender. `onboarding@resend.dev` is Resend's shared test sender: it can
+  // only deliver to the email that owns the Resend account. Switch to an
+  // address on a verified domain once we have one.
+  MAIL_FROM: z.string().min(1).default("Team Nap <onboarding@resend.dev>"),
+  // Public origin of the web app (Vercel). The reset mail links to
+  // `${APP_WEB_URL}/forgot-password?token=…`. Unset → the mail carries the
+  // code only, to paste into the app.
+  APP_WEB_URL: emptyAsUndefined(z.string().url().optional()),
 
   // API-flow debug tracer (src/lib/api-flow.ts). Off by default; set to
   // "1" or "true" to log a per-request layer-by-layer trace.

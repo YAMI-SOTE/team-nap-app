@@ -41,7 +41,7 @@ Google サインイン（`POST /auth/google` / `/auth/google/link`）は
 | `DELETE /sessions/:id` | Bearer | 1 セッション失効 → 204（自分の有効セッションでなければ 404） |
 | `POST /logout` | Bearer | 現在のセッションを失効 → 204 |
 | `POST /logout-others` | Bearer | 他の全セッションを失効 → `{ revoked }` |
-| `POST /password-reset/request` | – | `{ email }` → 常に 202 `{ ok }`（存在秘匿）。本番以外は `resetToken` も返す。トークンは常にサーバログに出力 |
+| `POST /password-reset/request` | – | `{ email }` → 常に 202 `{ ok }`（存在秘匿）。Resend で再設定メールを送信。本番以外は `resetToken` も返す。同一アカウントへの再送は `PASSWORD_RESET_COOLDOWN_SECONDS`（既定 60 秒）内なら何もしない |
 | `POST /password-reset/confirm` | – | `{ token, password }` → 204。単回・期限付き。成功で **全セッション失効**。無効/使用済/期限切れは 400 |
 
 `user` は毎回 `{ id, name, avatar, email, onboardingCompleted }`
@@ -124,9 +124,21 @@ Google サインイン（`POST /auth/google` / `/auth/google/link`）は
 ## 4. パスワード
 
 - 保存は scrypt（`src/lib/password.ts`、`scrypt$<salt>$<hash>`、定数時間比較）。
-- **再設定**（未ログイン）: `request` → メール送信基盤が無いのでトークンをログ出力
-  （＋非本番はレスポンスにも）→ `confirm` で更新＋全セッション失効。
+- **再設定**: `request` → Resend でメール送信 → `confirm` で
+  `User.passwordHash` 更新＋トークン使用済み＋全セッション失効。
   TTL は `PASSWORD_RESET_TTL_MINUTES`（既定 60）。
+  - 入口は 3 つ: ログイン画面「パスワードをお忘れですか？」／
+    設定 → アカウント → パスワードを変更（ログイン中。メールアドレスは本人のものに固定、
+    成功するとこの端末もログアウト）／メール内リンク `/forgot-password?token=…`
+    （新しいパスワード入力から始まる）。
+  - メール本文: `APP_WEB_URL` があればリンク＋リセットコード、無ければコードのみ
+    （`src/lib/password-reset-mail.ts`）。送信は `src/services/mail.service.ts`。
+  - 環境変数: `RESEND_API_KEY`（未設定ならメール送信せず、トークンをログ出力するだけ）、
+    `MAIL_FROM`（既定 `Team Nap <onboarding@resend.dev>`）、`APP_WEB_URL`。
+  - **テスト送信の制限**: `onboarding@resend.dev` からは **Resend アカウント所有者の
+    メールアドレスにしか届かない**（他宛ては 403）。ドメイン取得後は Resend で
+    ドメインを認証し、`MAIL_FROM` を `Team Nap <no-reply@<domain>>` などに変更する。
+  - トークンのログ出力は、メール未設定時または非本番のみ（本番でメール送信できるならログに残さない）。
 - **変更**（ログイン中）: `POST /auth/password`。現行 PW を確認し、他セッションを失効。
 
 ---
