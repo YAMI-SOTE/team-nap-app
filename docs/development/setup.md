@@ -100,11 +100,11 @@ EXPO_PUBLIC_API_URL=http://localhost:3000/api/v1
 ローカルと同じ `compose.yaml` をそのまま使います。VPS 側の実装ガイドラインを
 以下にまとめます。
 
-> **Web フロントを Vercel に分離して一般公開する**
-> 構成（Tailscale を管理専用に残したまま API を公開する 3 案 / Vercel 設定 /
+> **API の公開構成**（Tailscale を管理専用に残したまま API を公開する 3 案 /
 > 8GB RAM 試算 / 本番公開チェックリスト / デプロイ・リリース ランブック）は
 > [split-deployment.md](../deployment/split-deployment.md) を参照。
-> ※ これは構成案。**現在はフロント・バックエンドとも Vercel ではホストしていない。**
+> **Vercel は最終的なデプロイ構成に含めない**（Web 版は公開しない）。
+> アプリと Backend のつながりは [build-ecosystem.md](./build-ecosystem.md)。
 >
 > **本番 DB では `npm run db:seed` を実行しない**（シードアカウントのパスワードは
 > 公開済み → [test-account.md](../testing/test-account.md)）。

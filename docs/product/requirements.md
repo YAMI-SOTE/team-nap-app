@@ -53,7 +53,7 @@ iOS / Android 実機と Web ビルドで動作確認済み。各機能の詳細�
 
 | 項目 | 理由・現状 |
 | --- | --- |
-| Web 版の公開 | v1 のリリース対象外。Vercel 構成案は [split-deployment.md](../deployment/split-deployment.md) にあるが、現在は未公開 |
+| Web 版の公開 | 対象外。Vercel は最終的なデプロイ構成に含めない（[split-deployment.md](../deployment/split-deployment.md) の Vercel 節は参考のみ） |
 | Android（Google Play）での配布 | v1 のリリース対象外 |
 | 1 ユーザーの複数チーム所属 | `TeamMembership.@@unique([userId])` で DB レベルで禁止 |
 | 複数端末の同時ログイン | 意図的に禁止（FR-A5） |
@@ -327,7 +327,7 @@ ID は `FR-<領域><番号>`。優先度は **必須 / 推奨 / 任意**。
 | ID | 要件 |
 | --- | --- |
 | NFR-24 | `docker compose up --build` の 1 コマンドで backend / db / ollama が立ち上がる |
-| NFR-25 | ユーザーがブラウザ / ネイティブアプリから使えるよう、フロント（Vercel）と API（VPS）の分離公開構成を用意する。本番公開前に [split-deployment.md](../deployment/split-deployment.md) §2 C-6 の本番チェックリストを満たす |
+| NFR-25 | ネイティブアプリから使えるよう、API を VPS で HTTPS 公開する（Web 版・Vercel は含めない）。本番公開前に [split-deployment.md](../deployment/split-deployment.md) §2 C-6 の本番チェックリストを満たす |
 | NFR-26 | FR-A5（1 アカウント 1 端末）のため、**同時テストは必ず別アカウント**で行う。開発・デモ環境には 15 アカウントをシードする（**本番 DB には投入しない**）。ストア審査用アカウントは本番で個別に作る（[test-account.md](../testing/test-account.md)） |
 | NFR-27 | `DEBUG_API_FLOW=1` でリクエストごとの通過レイヤーと所要時間をトレースできる |
 

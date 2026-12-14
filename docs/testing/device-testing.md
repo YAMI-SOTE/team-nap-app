@@ -457,9 +457,9 @@ HTTPS が前提**（Tailscale URL はテスター側にも Tailscale が要る�
 > App Store / Google Play）はここではなく、本番の API と DB を使う。テスト・デモ用の
 > 環境（シードアカウント入りの DB）を本番と共有しないこと（[test-account.md](./test-account.md)）。
 Tailscale を管理専用に残したまま API を公開する具体策（Cloudflare Tunnel /
-Tailscale Funnel / Caddy）と、フロントを Vercel に分離する手順・ランブックは
+Tailscale Funnel / Caddy）とランブックは
 [split-deployment.md](../deployment/split-deployment.md)。
-※ 現在はフロント・バックエンドとも Vercel ではホストしていない（Vercel 構成は案のみ）。
+※ Vercel は最終的なデプロイ構成に含めない。下の ① Web デプロイは一時的なテスト共有用で、本番には使わない。
 
 | 方法 | テスターの操作 | 対応 OS | 費用 / 前提 |
 | --- | --- | --- | --- |
@@ -478,7 +478,6 @@ cd mobile
 EXPO_PUBLIC_API_URL=https://<公開APIホスト>/api/v1 npx expo export -p web
 # dist/ を配信（いずれか）
 npx eas deploy                    # EAS Hosting → https://team-nap--xxxx.expo.app
-#   or: Vercel / Netlify / Cloudflare Pages に dist/ を上げる
 ```
 
 - テスターはどの端末でも URL を開くだけ。インストール不要。
