@@ -64,6 +64,7 @@ docs/
 | ドキュメント | 内容 |
 | --- | --- |
 | [setup.md](./development/setup.md) | 環境構築・起動（ローカル / Docker）、環境変数、トラブルシュート、VPS への配置 |
+| [build-ecosystem.md](./development/build-ecosystem.md) | Expo / Metro / Expo Go / EAS / Web ビルドの関係と、`EXPO_PUBLIC_API_URL` で Backend（ローカル / VPS）につながる仕組み |
 | [commit-conventions.md](./development/commit-conventions.md) | コミットメッセージと PR タイトルのルール |
 | [dependency-security.md](./development/dependency-security.md) | `npm audit` の対応方針・`overrides`・残存脆弱性の受容理由 |
 | [implementation-checklist.md](./development/implementation-checklist.md) | リポジトリ全体の実装点検チェックリスト（Claude Code への依頼文つき）と、2026-09 時点の点検結果・残タスク |
@@ -80,7 +81,8 @@ docs/
 
 | ドキュメント | 内容 |
 | --- | --- |
-| [split-deployment.md](./deployment/split-deployment.md) | フロント（Vercel）と API（VPS）の分離公開構成、**本番公開チェックリスト**、リリース ランブック |
+| [split-deployment.md](./deployment/split-deployment.md) | API（VPS）の公開構成、**本番公開チェックリスト**、リリース ランブック（Vercel でのフロント公開は不採用・参考） |
+| [frontend-release.md](./deployment/frontend-release.md) | iOS アプリのリリース手順（EAS Build → EAS Submit → TestFlight → 審査 → 公開）、署名・環境変数・チェックリスト |
 | [`deploy/README.md`](../deploy/README.md) | VPS に Caddy で直接公開するための設定ファイル一式（英語） |
 
 ---
