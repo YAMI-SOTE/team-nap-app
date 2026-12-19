@@ -14,7 +14,7 @@ export default function EntryBackground({ children }: PropsWithChildren) {
   return (
     <View style={styles.root}>
       <Image
-        source={require("../../assets/backgrounds/entry-form-day.png")}
+        source={require("../../assets/backgrounds/entry-form-day.webp")}
         style={styles.image}
         resizeMode="cover"
         accessible={false}

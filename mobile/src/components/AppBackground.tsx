@@ -16,7 +16,7 @@ export default function AppBackground() {
   return (
     <View style={styles.container} pointerEvents="none">
       <Image
-        source={require("../../assets/backgrounds/app-day.png")}
+        source={require("../../assets/backgrounds/app-day.webp")}
         style={styles.image}
         resizeMode="cover"
         accessible={false}

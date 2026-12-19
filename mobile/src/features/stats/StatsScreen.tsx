@@ -70,7 +70,7 @@ export default function StatsScreen() {
             </View>
           ) : activeTab === "personal" && personal && !personal.hasRecords ? (
             <EmptyState
-              image={require("../../../assets/characters/cat-stats-empty.png")}
+              image={require("../../../assets/characters/cat-stats-empty.webp")}
               title="まだ仮眠の記録がありません"
               body={"15分の仮眠をとると、スコアや\n集中度の変化がここに表示されます。"}
               actionLabel="はじめての仮眠をとる"

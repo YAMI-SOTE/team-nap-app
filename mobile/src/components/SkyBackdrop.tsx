@@ -14,7 +14,7 @@ export default function SkyBackdrop() {
   return (
     <View style={styles.container} pointerEvents="none">
       <Image
-        source={require("../../assets/backgrounds/reflection-sky.png")}
+        source={require("../../assets/backgrounds/reflection-sky.webp")}
         style={styles.image}
         resizeMode="cover"
       />

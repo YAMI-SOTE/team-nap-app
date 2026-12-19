@@ -55,7 +55,7 @@ export default function HomeNoTeamView({
 
   return (
     <SceneBackground
-      source={require("../../../assets/backgrounds/home-day.png")}
+      source={require("../../../assets/backgrounds/home-day.webp")}
     >
       <SafeAreaView style={styles.safeArea} edges={["top"]}>
         {/* Fixed, non-scrolling — sized to one screen. */}
@@ -116,7 +116,7 @@ export default function HomeNoTeamView({
           {/* Figma「Cat / NoTeam」(node 971:3822) は静止画。
               ホームの待機ループとは別アセット。 */}
           <Image
-            source={require("../../../assets/characters/cat-noteam.png")}
+            source={require("../../../assets/characters/cat-noteam.webp")}
             style={styles.cat}
             resizeMode="contain"
             accessible={false}

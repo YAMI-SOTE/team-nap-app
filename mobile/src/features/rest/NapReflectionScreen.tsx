@@ -65,7 +65,7 @@ export default function NapReflectionScreen() {
 
   return (
     <SceneBackground
-      source={require("../../../assets/backgrounds/nap-day.png")}
+      source={require("../../../assets/backgrounds/nap-day.webp")}
       scrim="bottom"
       imageOpacity={1}
     >
@@ -80,7 +80,7 @@ export default function NapReflectionScreen() {
           ) : data ? (
             <>
               <Image
-                source={require("../../../assets/characters/cat-advice.png")}
+                source={require("../../../assets/characters/cat-advice.webp")}
                 style={styles.character}
                 resizeMode="contain"
               />
