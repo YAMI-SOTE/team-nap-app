@@ -88,8 +88,8 @@ type Slide = {
 const SLIDES: Slide[] = [
   {
     key: "why-nap",
-    background: require("../../../assets/onboarding/scenes/bg-intro.png"),
-    cat: require("../../../assets/onboarding/scenes/cat-intro.png"),
+    background: require("../../../assets/onboarding/scenes/bg-intro.webp"),
+    cat: require("../../../assets/onboarding/scenes/cat-intro.webp"),
     illustrationHeight: 555,
     catX: 36,
     catY: 267,
@@ -119,8 +119,8 @@ const SLIDES: Slide[] = [
     // シーン全体（猫と吹き出し）を、縮んだ分と同じ 85 だけ上へ平行移動して
     // Intro の構図を保つ: 猫の見える下端 490 < 見出し上端 502。
     key: "avatar",
-    background: require("../../../assets/onboarding/scenes/bg-intro.png"),
-    cat: require("../../../assets/onboarding/scenes/cat-intro.png"),
+    background: require("../../../assets/onboarding/scenes/bg-intro.webp"),
+    cat: require("../../../assets/onboarding/scenes/cat-intro.webp"),
     illustrationHeight: 470,
     catX: 36,
     catY: 182, // Intro の 267 から -85
@@ -142,8 +142,8 @@ const SLIDES: Slide[] = [
   },
   {
     key: "sleep-rhythm",
-    background: require("../../../assets/onboarding/scenes/bg-sleep.png"),
-    cat: require("../../../assets/onboarding/scenes/cat-sleep.png"),
+    background: require("../../../assets/onboarding/scenes/bg-sleep.webp"),
+    cat: require("../../../assets/onboarding/scenes/cat-sleep.webp"),
     illustrationHeight: 470,
     catX: 41,
     catY: 226,
@@ -166,8 +166,8 @@ const SLIDES: Slide[] = [
   },
   {
     key: "calendar",
-    background: require("../../../assets/onboarding/scenes/bg-calendar.png"),
-    cat: require("../../../assets/onboarding/scenes/cat-calendar.png"),
+    background: require("../../../assets/onboarding/scenes/bg-calendar.webp"),
+    cat: require("../../../assets/onboarding/scenes/cat-calendar.webp"),
     illustrationHeight: 551,
     catX: 36,
     catY: 261,
@@ -189,8 +189,8 @@ const SLIDES: Slide[] = [
   },
   {
     key: "notification",
-    background: require("../../../assets/onboarding/scenes/bg-notification.png"),
-    cat: require("../../../assets/onboarding/scenes/cat-notification.png"),
+    background: require("../../../assets/onboarding/scenes/bg-notification.webp"),
+    cat: require("../../../assets/onboarding/scenes/cat-notification.webp"),
     illustrationHeight: 585,
     catX: 36,
     catY: 255,

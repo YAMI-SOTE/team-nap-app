@@ -24,7 +24,7 @@ export default function TeamInviteScreen() {
         <View style={styles.content}>
           <CharacterSlot
             size={180}
-            source={require("../../../assets/characters/celebration.png")}
+            source={require("../../../assets/characters/celebration.webp")}
           />
 
           <View style={styles.head}>

@@ -19,17 +19,17 @@ export const AVATARS: readonly AvatarOption[] = [
   {
     id: "cat",
     label: "ネコ",
-    source: require("../../assets/avatars/cat.png"),
+    source: require("../../assets/avatars/cat.webp"),
   },
   {
     id: "man",
     label: "男の子",
-    source: require("../../assets/avatars/man.png"),
+    source: require("../../assets/avatars/man.webp"),
   },
   {
     id: "woman",
     label: "女の子",
-    source: require("../../assets/avatars/woman.png"),
+    source: require("../../assets/avatars/woman.webp"),
   },
 ] as const;
 

@@ -107,7 +107,7 @@ export default function ScheduleScreen() {
               <Text style={styles.errorText}>{error}</Text>
             ) : isEmpty ? (
               <EmptyState
-                image={require("../../../assets/characters/kirakira-refreshed.png")}
+                image={require("../../../assets/characters/kirakira-refreshed.webp")}
                 title="予定はありません"
                 body="スケジュールが空いています。好きなタイミングで仮眠できます。"
                 actionLabel="いま仮眠を開始する"

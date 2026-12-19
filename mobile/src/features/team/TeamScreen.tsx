@@ -89,7 +89,7 @@ export default function TeamScreen() {
 
   return (
     <SceneBackground
-      source={require("../../../assets/backgrounds/team-day.png")}
+      source={require("../../../assets/backgrounds/team-day.webp")}
     >
       <SafeAreaView style={styles.safeArea} edges={["top"]}>
         <ScrollView
@@ -143,7 +143,7 @@ export default function TeamScreen() {
               <View style={styles.bubbleTail} />
             </View>
             <Image
-              source={require("../../../assets/characters/cat-team.png")}
+              source={require("../../../assets/characters/cat-team.webp")}
               style={styles.cat}
               resizeMode="contain"
               accessible={false}

@@ -30,7 +30,7 @@ export default function NoTeamScreen() {
           <View style={styles.main}>
             <CharacterSlot
               size={200}
-              source={require("../../../assets/characters/plus-team.png")}
+              source={require("../../../assets/characters/plus-team.webp")}
             />
 
             <View style={styles.head}>

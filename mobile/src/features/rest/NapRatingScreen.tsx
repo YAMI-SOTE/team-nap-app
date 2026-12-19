@@ -86,7 +86,7 @@ export default function NapRatingScreen() {
 
   return (
     <SceneBackground
-      source={require("../../../assets/backgrounds/nap-day.png")}
+      source={require("../../../assets/backgrounds/nap-day.webp")}
       scrim="bottom"
       imageOpacity={1}
     >
@@ -97,7 +97,7 @@ export default function NapRatingScreen() {
           showsVerticalScrollIndicator={false}
         >
           <Image
-            source={require("../../../assets/characters/cat-rating.png")}
+            source={require("../../../assets/characters/cat-rating.webp")}
             style={styles.character}
             resizeMode="contain"
             accessible={false}

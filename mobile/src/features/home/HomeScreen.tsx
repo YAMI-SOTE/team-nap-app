@@ -79,7 +79,7 @@ export default function HomeScreen() {
 
   return (
     <SceneBackground
-      source={require("../../../assets/backgrounds/home-day.png")}
+      source={require("../../../assets/backgrounds/home-day.webp")}
     >
       <SafeAreaView style={styles.safeArea} edges={["top"]}>
         {/* Grows to fill on a tall screen, scrolls on a short one. */}

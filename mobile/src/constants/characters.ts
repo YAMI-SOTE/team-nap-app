@@ -12,19 +12,19 @@ import type { ImageSourcePropType } from "react-native";
  */
 
 export const CAT_IDLE_FRAMES: ImageSourcePropType[] = [
-  require("../../assets/characters/cat-idle/1.png"),
-  require("../../assets/characters/cat-idle/2.png"),
-  require("../../assets/characters/cat-idle/3.png"),
-  require("../../assets/characters/cat-idle/4.png"),
-  require("../../assets/characters/cat-idle/5.png"),
+  require("../../assets/characters/cat-idle/1.webp"),
+  require("../../assets/characters/cat-idle/2.webp"),
+  require("../../assets/characters/cat-idle/3.webp"),
+  require("../../assets/characters/cat-idle/4.webp"),
+  require("../../assets/characters/cat-idle/5.webp"),
 ];
 
 export const CAT_SLEEPING_FRAMES: ImageSourcePropType[] = [
-  require("../../assets/characters/cat-sleeping/1.png"),
-  require("../../assets/characters/cat-sleeping/2.png"),
-  require("../../assets/characters/cat-sleeping/3.png"),
-  require("../../assets/characters/cat-sleeping/4.png"),
-  require("../../assets/characters/cat-sleeping/5.png"),
+  require("../../assets/characters/cat-sleeping/1.webp"),
+  require("../../assets/characters/cat-sleeping/2.webp"),
+  require("../../assets/characters/cat-sleeping/3.webp"),
+  require("../../assets/characters/cat-sleeping/4.webp"),
+  require("../../assets/characters/cat-sleeping/5.webp"),
 ];
 
 /** ホームの猫。ゆるやかな待機モーション（5コマ×200ms = 1.0秒ループ）。 */
