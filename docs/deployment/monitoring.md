@@ -9,6 +9,8 @@
 | サーバーの CPU / メモリ / ディスク | Netdata（`deploy/compose.monitoring.yaml`） | §5 |
 | エラー・トレース | Sentry（`backend/src/instrument.ts`） | §6 |
 
+モバイルアプリ側（クラッシュ・起動時間・画面の描画）は [testing/performance-testing.md](../testing/performance-testing.md)。
+
 ---
 
 ## 1. リクエストログ（JSON）

@@ -31,6 +31,7 @@ docs/
 | 画面の流れを知りたい | [product/core-user-flow.md](./product/core-user-flow.md) |
 | 動作確認したい | [testing/testing-guide.md](./testing/testing-guide.md) |
 | 実機・複数端末で試したい | [testing/device-testing.md](./testing/device-testing.md) |
+| アプリの速さ・クラッシュを測りたい | [testing/performance-testing.md](./testing/performance-testing.md) |
 | サーバーを公開・本番に出したい | [deployment/split-deployment.md](./deployment/split-deployment.md)（本番チェックリストは §2 C-6） |
 | 残っているタスクを知りたい | [product/requirements.md §8](./product/requirements.md#8-未確定今後の検討)、[development/implementation-checklist.md](./development/implementation-checklist.md) |
 | リポジトリ全体を点検したい | [development/implementation-checklist.md](./development/implementation-checklist.md) |
@@ -76,6 +77,7 @@ docs/
 | [testing-guide.md](./testing/testing-guide.md) | 機能ごとの手動確認手順 |
 | [device-testing.md](./testing/device-testing.md) | iPhone / Android 実機・複数アカウントでのテスト、テスター向けのリンク配布 |
 | [test-account.md](./testing/test-account.md) | シードのテストアカウント（開発・デモ専用）と、ストア審査用アカウントの作り方 |
+| [performance-testing.md](./testing/performance-testing.md) | アプリのパフォーマンス計測（Sentry・Perf Monitor・Profiler・Instruments・リリース後の Organizer） |
 
 ## deployment/ — 公開・本番運用
 

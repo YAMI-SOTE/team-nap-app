@@ -1,6 +1,9 @@
+// Must be first: starts Sentry before anything else runs (no-op without a DSN).
+import { Sentry, navigationIntegration } from "@/services/sentry";
+
 import { useEffect } from "react";
 import { Platform } from "react-native";
-import { Stack } from "expo-router";
+import { Stack, useNavigationContainerRef } from "expo-router";
 import {
   SafeAreaProvider,
   initialWindowMetrics,
@@ -41,7 +44,13 @@ function RootNavigator() {
   );
 }
 
-export default function RootLayout() {
+function RootLayout() {
+  // One Sentry transaction per screen (with time-to-initial-display).
+  const navigationRef = useNavigationContainerRef();
+  useEffect(() => {
+    navigationIntegration.registerNavigationContainer(navigationRef);
+  }, [navigationRef]);
+
   useEffect(() => {
     async function sendBootSignal() {
       try {
@@ -74,3 +83,6 @@ export default function RootLayout() {
     </SafeAreaProvider>
   );
 }
+
+// Reports render errors and measures the app-start span up to first render.
+export default Sentry.wrap(RootLayout);
