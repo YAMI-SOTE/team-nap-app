@@ -8,9 +8,9 @@
 
 <p align="center">
   <img src="mobile/assets/adaptive-icon.png" alt="TEAM NAP" width="140" />
-  <img src="mobile/assets/characters/cat-sleeping/4.png" alt="昼寝中の猫" height="140" />
-  <img src="mobile/assets/characters/cat-idle/4.png" alt="通知を知らせる猫" height="140" />
-  <img src="mobile/assets/characters/cat-team.png" alt="チームの猫" height="140" />
+  <img src="mobile/assets/characters/cat-sleeping/4.webp" alt="昼寝中の猫" height="140" />
+  <img src="mobile/assets/characters/cat-idle/4.webp" alt="通知を知らせる猫" height="140" />
+  <img src="mobile/assets/characters/cat-team.webp" alt="チームの猫" height="140" />
 </p>
 
 ## なぜ Team Nap か
