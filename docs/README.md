@@ -85,6 +85,7 @@ docs/
 | --- | --- |
 | [split-deployment.md](./deployment/split-deployment.md) | API（VPS）の公開構成、**本番公開チェックリスト**、リリース ランブック（Vercel でのフロント公開は不採用・参考） |
 | [frontend-release.md](./deployment/frontend-release.md) | iOS アプリのリリース手順（EAS Build → EAS Submit → TestFlight → 審査 → 公開）、署名・環境変数・チェックリスト |
+| [sentry.md](./deployment/sentry.md) | Sentry とは何か、何をどこに設定するか（サーバーへのインストール不要）、Organization / Project の構成と日々の見方 |
 | [`deploy/README.md`](../deploy/README.md) | VPS に Caddy で直接公開するための設定ファイル一式（英語） |
 
 ---
