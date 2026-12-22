@@ -1,10 +1,14 @@
 # 分離デプロイ — Vercel フロント + VPS バックエンド（公開構成）
 
-> **現状（2026-12 時点）: フロント（Web）・バックエンドとも Vercel ではホストしていない。**
-> この文書は**構成案・手順書**であり、現在稼働している構成ではない。v1 のリリース対象は
-> iOS（App Store）のみで、Web 版は対象外（[implementation-checklist.md](../development/implementation-checklist.md)）。
-> バックエンドはそもそも Vercel ではなく VPS（Docker Compose）で動かす前提。
-> `mobile/vercel.json` は将来 Web 版を出すときのために置いてあるだけ。
+> **決定（2026-12）: Vercel は最終的なデプロイ構成に含めない。**
+> 本番は **Backend = VPS（Docker Compose ＋ Caddy）／ アプリ = EAS Build → App Store** のみ。
+> Web 版は公開しない（[implementation-checklist.md](../development/implementation-checklist.md)）。
+>
+> この文書で今も有効なのは **§2（API の公開、特に案 C と C-6 本番チェックリスト）・§4（EAS ビルド）・
+> §5（バックエンド調整）・§6・§7（ランブックの API / EAS 部分）**。
+> **§3「フロントを Vercel に出す」と、Vercel / CORS / ブラウザ固有の記述は参考情報（不採用）**。
+> `mobile/vercel.json` は過去の構成案の名残で、本番では使わない。
+> 全体像は [build-ecosystem.md](../development/build-ecosystem.md)。
 
 一般ユーザーが **Tailscale に入らずに** Web / ネイティブアプリから API を使えるようにするための構成。
 **本番として常時公開する前に
@@ -244,7 +248,9 @@ Caddy の証明書は DNS-01 か、Cloudflare の「Full (strict)」+ Origin 証
 
 ---
 
-## 3. フロントを Vercel に出す
+## 3. フロントを Vercel に出す（不採用・参考）
+
+> **この節は本番では使わない。** Vercel は最終的なデプロイ構成に含めない（冒頭の決定を参照）。
 
 Expo Web は **静的 SPA**（`app.json` に `web.output` 指定なし = `single`）。
 Vercel は静的配信するだけ。

@@ -82,7 +82,8 @@ const envSchema = z.object({
   // only deliver to the email that owns the Resend account. Switch to an
   // address on a verified domain once we have one.
   MAIL_FROM: z.string().min(1).default("Team Nap <onboarding@resend.dev>"),
-  // Public origin of the web app (Vercel). The reset mail links to
+  // Public origin of a web app, if one is ever deployed (none is in production;
+  // Vercel is not used). The reset mail links to
   // `${APP_WEB_URL}/forgot-password?token=…`. Unset → the mail carries the
   // code only, to paste into the app.
   APP_WEB_URL: emptyAsUndefined(z.string().url().optional()),
