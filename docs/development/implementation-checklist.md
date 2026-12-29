@@ -165,6 +165,20 @@ Next Action:
 | P3 | mobile 側のテストが無い（`mobile/` に test runner 未設定） | 追加分 |
 | P3 | WebSocket 在席と定期ジョブが単一プロセス前提（`realtime/hub.ts` はメモリ、ジョブは backend プロセス内）— v1 はサーバー 1 台で運用 | 追加分 |
 
+**コアユーザーフローの要修正 5 か所**（2026-12-24 時点の main をコードで確認。実機では未確認）。番号は図と同じで、直す順。フロー全体は [core-user-flow.md](../product/core-user-flow.md)。
+
+<p align="center">
+  <img src="../images/core-user-flow-issues.svg" alt="コアユーザーフローの要修正 5 か所: 1 仮眠タイマーが画面ロックで止まる、2 仮眠の提案が 13:00〜16:00 だけでチーム未所属には出ない、3 仮眠の誘いをタップしても既読になるだけ、4 評価を飛ばしても星 4・集中度 4 で保存される、5 オンボーディングでカレンダーが連携されない" width="860" />
+</p>
+
+| 番号 | 問題 | 該当ファイル | 優先度(案) |
+| --- | --- | --- | --- |
+| 1 | **仮眠タイマーが画面ロックで止まる** — 残り時間を 1 秒ごとの `setInterval` で減らすだけで、復帰時に実時刻から計算し直さない。アラームは鳴るが残り時間は進んでおらず、「終了」を押すと実際より短い時間で記録される（1 分未満は保存されない） | `mobile/src/features/rest/RestScreen.tsx` | P1 |
+| 2 | **仮眠の提案が出る条件が狭い** — 2 点以上で提案だが、現在時刻が 13:00〜16:00 でないと最大 1 点。チーム未所属のホーム（`HomeNoTeamView`）には提案カード自体が無い | `backend/src/services/rest-decision.service.ts`<br>`mobile/src/features/home/HomeScreen.tsx`<br>`mobile/src/features/home/HomeNoTeamView.tsx` | P2 |
+| 3 | **仮眠の誘いをタップしても既読になるだけ** — 通知の種類に関係なく `markRead` を呼ぶだけで、タイマーへの導線も参加・返事の操作も無い | `mobile/src/features/notifications/NotificationsScreen.tsx` | P2 |
+| 4 | **「あとで入力する」でも評価が保存される** — 「記録する」と同じ処理を呼ぶため、未入力なら初期値の星 4・集中度 4 が記録され、統計やスコアに混ざる | `mobile/src/features/rest/NapRatingScreen.tsx` | P2 |
+| 5 | **オンボーディングの「連携する」でカレンダーが連携されない** — `calendarConnected: true` を保存するだけで Google の認証も同期も走らない。設定画面では連携済みと表示される | `mobile/src/features/onboarding/OnboardingScreen.tsx` | P2 |
+
 ### 次に着手すべき3項目（優先順・タスクフリーズ 12/21 に向けて）
 
 1. **[P1] パスワード再設定メール** — メール送信サービス（Resend / Amazon SES など）を
