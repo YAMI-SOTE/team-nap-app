@@ -7,6 +7,14 @@
 
 ---
 
+<p align="center">
+  <img src="../images/core-user-flow.svg" alt="コアユーザーフロー: 初回の設定を終えてホームに着き、毎日「提案 → タイマー → アラーム → 評価 → ふりかえり」を回す。チームの誘いからもタイマーに入る" width="860" />
+</p>
+
+直す予定の箇所は [core-flow-fixes.md](../development/core-flow-fixes.md)。
+
+---
+
 ## 0. 画面マップ
 
 ```text

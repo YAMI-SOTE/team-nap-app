@@ -67,6 +67,7 @@ docs/
 | [build-ecosystem.md](./development/build-ecosystem.md) | Expo / Metro / Expo Go / EAS / Web ビルドの関係と、`EXPO_PUBLIC_API_URL` で Backend（ローカル / VPS）につながる仕組み |
 | [commit-conventions.md](./development/commit-conventions.md) | コミットメッセージと PR タイトルのルール |
 | [dependency-security.md](./development/dependency-security.md) | `npm audit` の対応方針・`overrides`・残存脆弱性の受容理由 |
+| [core-flow-fixes.md](./development/core-flow-fixes.md) | 仮眠タイマー・起床の確認・評価・提案・チームの誘いの修正タスク（T1〜T9）と、Claude Code への頼み方 |
 | [implementation-checklist.md](./development/implementation-checklist.md) | リポジトリ全体の実装点検チェックリスト（Claude Code への依頼文つき）と、2026-09 時点の点検結果・残タスク |
 
 ## testing/ — テストの仕方

@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="810" viewBox="0 0 960 810" role="img" aria-labelledby="t d">
+<title id="t">コアユーザーフロー 要修正の5か所</title>
+<desc id="d">コアユーザーフローのうち5か所に問題がある。1 仮眠タイマーは画面ロックで残り時間が止まる。2 仮眠の提案は13時から16時だけで、チーム未所属の人には出ない。3 仮眠の誘いの通知はタップしても既読になるだけ。4 評価を飛ばしても星4・集中度4で保存される。5 オンボーディングのカレンダー連携は実際には連携されない。</desc>
+<defs><marker id="loop" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#009ca1"/></marker><marker id="line" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,1 L10,5 L0,9 z" fill="#12292c"/></marker></defs>
+<rect width="960" height="810" fill="#ffffff"/>
+<text x="24" y="42" font-family="'Helvetica Neue', Helvetica, Arial, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif" font-size="21" font-weight="700" fill="#12292c" text-anchor="start">コアユーザーフロー 要修正の5か所</text>
+<text x="24" y="66" font-family="'Helvetica Neue', Helvetica, Arial, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif" font-size="13" font-weight="400" fill="#56676a" text-anchor="start">2026-12-24 時点の main をコードで確認。実機では未確認。</text>
+<line x1="24" y1="84" x2="936" y2="84" stroke="#12292c" stroke-width="1.5"/>
+<line x1="24" y1="228" x2="936" y2="228" stroke="#c3cdce" stroke-width="1"/>
+<line x1="24" y1="596" x2="936" y2="596" stroke="#c3cdce" stroke-width="1"/>
+<line x1="24" y1="766" x2="936" y2="766" stroke="#12292c" stroke-width="1.5"/>
+<text x="24" y="133" font-family="'Helvetica Neue', Helvetica, Arial, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif" font-size="15" font-weight="700" fill="#12292c" text-anchor="start">初回だけ</text>
+<text x="24" y="152" font-family="'Helvetica Neue', Helvetica, Arial, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif" font-size="12" font-weight="400" fill="#56676a" text-anchor="start">アカウントと設定</text>
+<text x="24" y="289" font-family="'Helvetica Neue', Helvetica, Arial, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif" font-size="15" font-weight="700" fill="#12292c" text-anchor="start">毎日</text>
+<text x="24" y="308" font-family="'Helvetica Neue', Helvetica, Arial, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif" font-size="12" font-weight="400" fill="#56676a" text-anchor="start">コアループ</text>
+<text x="24" y="653" font-family="'Helvetica Neue', Helvetica, Arial, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif" font-size="15" font-weight="700" fill="#12292c" text-anchor="start">いつでも</text>
+<text x="24" y="672" font-family="'Helvetica Neue', Helvetica, Arial, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif" font-size="12" font-weight="400" fill="#56676a" text-anchor="start">チームの誘い</text>
+<path d="M376,156 H439" fill="none" stroke="#12292c" stroke-width="1.25" marker-end="url(#line)"/>
+<path d="M656,156 H719" fill="none" stroke="#12292c" stroke-width="1.25" marker-end="url(#line)"/>
+<path d="M828,204 V263" fill="none" stroke="#12292c" stroke-width="1.25" marker-end="url(#line)"/>
+<path d="M756,378 V420 H548 V453" fill="none" stroke="#12292c" stroke-width="1.25" marker-end="url(#line)"/>
+<text x="560" y="412" font-family="'Helvetica Neue', Helvetica, Arial, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif" font-size="12" font-weight="400" fill="#12292c" text-anchor="start">「仮眠する」ボタン</text>
+<path d="M376,685 H439" fill="none" stroke="#12292c" stroke-width="1.25" marker-end="url(#line)"/>
+<path d="M548,628 V569" fill="none" stroke="#12292c" stroke-width="1.25" stroke-dasharray="5 4" marker-end="url(#line)"/>
+<text x="560" y="616" font-family="'Helvetica Neue', Helvetica, Arial, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif" font-size="12" font-weight="700" fill="#12292c" text-anchor="start">タイマーへの導線がない</text>
+<path d="M828,378 V439" fill="none" stroke="#009ca1" stroke-width="4" marker-end="url(#loop)"/>
+<path d="M720,511 H671" fill="none" stroke="#009ca1" stroke-width="4" marker-end="url(#loop)"/>
+<path d="M440,511 H391" fill="none" stroke="#009ca1" stroke-width="4" marker-end="url(#loop)"/>
+<path d="M268,454 V393" fill="none" stroke="#009ca1" stroke-width="4" marker-end="url(#loop)"/>
+<path d="M376,321 H425" fill="none" stroke="#009ca1" stroke-width="4" marker-end="url(#loop)"/>
+<path d="M656,321 H705" fill="none" stroke="#009ca1" stroke-width="4" marker-end="url(#loop)"/>
+<rect x="160" y="108" width="216" height="96" fill="#ffffff" stroke="#12292c" stroke-width="1.25"/>
+<text x="172" y="133" font-family="'Helvetica Neue', Helvetica, Arial, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif" font-size="16" font-weight="700" fill="#12292c" text-anchor="start">起動</text>
+<text x="172" y="150" font-family="'SFMono-Regular', Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="11.5" font-weight="400" fill="#56676a" text-anchor="start">/splash</text>
+<text x="172" y="172" font-family="'Helvetica Neue', Helvetica, Arial, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif" font-size="13" font-weight="400" fill="#12292c" text-anchor="start">ログイン済みならホームへ</text>
+<rect x="440" y="108" width="216" height="96" fill="#ffffff" stroke="#12292c" stroke-width="1.25"/>
+<text x="452" y="133" font-family="'Helvetica Neue', Helvetica, Arial, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif" font-size="16" font-weight="700" fill="#12292c" text-anchor="start">ログイン・新規登録</text>
+<text x="452" y="150" font-family="'SFMono-Regular', Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="11.5" font-weight="400" fill="#56676a" text-anchor="start">/login  /signup</text>
+<text x="452" y="172" font-family="'Helvetica Neue', Helvetica, Arial, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif" font-size="13" font-weight="400" fill="#12292c" text-anchor="start">1アカウントにつき1端末</text>
+<rect x="720" y="108" width="216" height="96" fill="#ffffff" stroke="#009ca1" stroke-width="2.5"/>
+<rect x="906" y="108" width="30" height="30" fill="#009ca1"/>
+<text x="921" y="130" font-family="'Helvetica Neue', Helvetica, Arial, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif" font-size="19" font-weight="700" fill="#ffffff" text-anchor="middle">5</text>
+<text x="732" y="133" font-family="'Helvetica Neue', Helvetica, Arial, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif" font-size="16" font-weight="700" fill="#12292c" text-anchor="start">オンボーディング</text>
+<text x="732" y="150" font-family="'SFMono-Regular', Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="11.5" font-weight="400" fill="#56676a" text-anchor="start">/onboarding</text>
+<text x="732" y="172" font-family="'Helvetica Neue', Helvetica, Arial, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif" font-size="13" font-weight="400" fill="#12292c" text-anchor="start">「連携する」を押しても、</text>
+<text x="732" y="190" font-family="'Helvetica Neue', Helvetica, Arial, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif" font-size="13" font-weight="400" fill="#12292c" text-anchor="start">カレンダーは連携されない</text>
+<rect x="720" y="264" width="216" height="114" fill="#ffffff" stroke="#12292c" stroke-width="1.25"/>
+<text x="732" y="289" font-family="'Helvetica Neue', Helvetica, Arial, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif" font-size="16" font-weight="700" fill="#12292c" text-anchor="start">ホーム</text>
+<text x="732" y="306" font-family="'SFMono-Regular', Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="11.5" font-weight="400" fill="#56676a" text-anchor="start">/home</text>
+<text x="732" y="328" font-family="'Helvetica Neue', Helvetica, Arial, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif" font-size="13" font-weight="400" fill="#12292c" text-anchor="start">チームスコア、在席、</text>
+<text x="732" y="346" font-family="'Helvetica Neue', Helvetica, Arial, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif" font-size="13" font-weight="400" fill="#12292c" text-anchor="start">次の空き時間を見る</text>
+<rect x="720" y="454" width="216" height="114" fill="#d9f1f2" stroke="#009ca1" stroke-width="2.5"/>
+<rect x="906" y="454" width="30" height="30" fill="#009ca1"/>
+<text x="921" y="476" font-family="'Helvetica Neue', Helvetica, Arial, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif" font-size="19" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+<text x="732" y="479" font-family="'Helvetica Neue', Helvetica, Arial, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif" font-size="16" font-weight="700" fill="#12292c" text-anchor="start">仮眠の提案</text>
+<text x="732" y="496" font-family="'Helvetica Neue', Helvetica, Arial, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif" font-size="11.5" font-weight="400" fill="#56676a" text-anchor="start">ホームに出るカード</text>
+<text x="732" y="518" font-family="'Helvetica Neue', Helvetica, Arial, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif" font-size="13" font-weight="400" fill="#12292c" text-anchor="start">13:00〜16:00 しか出ない。</text>
+<text x="732" y="536" font-family="'Helvetica Neue', Helvetica, Arial, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif" font-size="13" font-weight="400" fill="#12292c" text-anchor="start">チーム未所属の人には</text>
+<text x="732" y="554" font-family="'Helvetica Neue', Helvetica, Arial, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif" font-size="13" font-weight="400" fill="#12292c" text-anchor="start">一度も出ない</text>
+<rect x="440" y="454" width="216" height="114" fill="#ffffff" stroke="#009ca1" stroke-width="2.5"/>
+<rect x="626" y="454" width="30" height="30" fill="#009ca1"/>
+<text x="641" y="476" font-family="'Helvetica Neue', Helvetica, Arial, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif" font-size="19" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+<text x="452" y="479" font-family="'Helvetica Neue', Helvetica, Arial, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif" font-size="16" font-weight="700" fill="#12292c" text-anchor="start">仮眠タイマー</text>
+<text x="452" y="496" font-family="'SFMono-Regular', Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="11.5" font-weight="400" fill="#56676a" text-anchor="start">/rest</text>
+<text x="452" y="518" font-family="'Helvetica Neue', Helvetica, Arial, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif" font-size="13" font-weight="400" fill="#12292c" text-anchor="start">画面ロックで残り時間が</text>
+<text x="452" y="536" font-family="'Helvetica Neue', Helvetica, Arial, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif" font-size="13" font-weight="400" fill="#12292c" text-anchor="start">止まる。記録は約1分に</text>
+<text x="452" y="554" font-family="'Helvetica Neue', Helvetica, Arial, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif" font-size="13" font-weight="400" fill="#12292c" text-anchor="start">なるか、保存されない</text>
+<rect x="160" y="454" width="216" height="114" fill="#d9f1f2" />
+<text x="172" y="479" font-family="'Helvetica Neue', Helvetica, Arial, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif" font-size="16" font-weight="700" fill="#12292c" text-anchor="start">起床アラーム</text>
+<text x="172" y="496" font-family="'Helvetica Neue', Helvetica, Arial, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif" font-size="11.5" font-weight="400" fill="#56676a" text-anchor="start">端末のローカル通知</text>
+<text x="172" y="518" font-family="'Helvetica Neue', Helvetica, Arial, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif" font-size="13" font-weight="400" fill="#12292c" text-anchor="start">起きたらアプリに戻り、</text>
+<text x="172" y="536" font-family="'Helvetica Neue', Helvetica, Arial, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif" font-size="13" font-weight="400" fill="#12292c" text-anchor="start">タイマーを終了する</text>
+<rect x="160" y="264" width="216" height="114" fill="#ffffff" stroke="#009ca1" stroke-width="2.5"/>
+<rect x="346" y="264" width="30" height="30" fill="#009ca1"/>
+<text x="361" y="286" font-family="'Helvetica Neue', Helvetica, Arial, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif" font-size="19" font-weight="700" fill="#ffffff" text-anchor="middle">4</text>
+<text x="172" y="289" font-family="'Helvetica Neue', Helvetica, Arial, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif" font-size="16" font-weight="700" fill="#12292c" text-anchor="start">評価</text>
+<text x="172" y="306" font-family="'SFMono-Regular', Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="11.5" font-weight="400" fill="#56676a" text-anchor="start">/naps/rating</text>
+<text x="172" y="328" font-family="'Helvetica Neue', Helvetica, Arial, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif" font-size="13" font-weight="400" fill="#12292c" text-anchor="start">「あとで入力する」でも、</text>
+<text x="172" y="346" font-family="'Helvetica Neue', Helvetica, Arial, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif" font-size="13" font-weight="400" fill="#12292c" text-anchor="start">星4・集中度4で</text>
+<text x="172" y="364" font-family="'Helvetica Neue', Helvetica, Arial, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif" font-size="13" font-weight="400" fill="#12292c" text-anchor="start">保存される</text>
+<rect x="440" y="264" width="216" height="114" fill="#ffffff" stroke="#12292c" stroke-width="1.25"/>
+<text x="452" y="289" font-family="'Helvetica Neue', Helvetica, Arial, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif" font-size="16" font-weight="700" fill="#12292c" text-anchor="start">ふりかえり</text>
+<text x="452" y="306" font-family="'SFMono-Regular', Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="11.5" font-weight="400" fill="#56676a" text-anchor="start">/naps/reflection</text>
+<text x="452" y="328" font-family="'Helvetica Neue', Helvetica, Arial, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif" font-size="13" font-weight="400" fill="#12292c" text-anchor="start">AI のコメントを読む。</text>
+<text x="452" y="346" font-family="'Helvetica Neue', Helvetica, Arial, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif" font-size="13" font-weight="400" fill="#12292c" text-anchor="start">AI が使えなければ定型文</text>
+<rect x="160" y="628" width="216" height="114" fill="#ffffff" stroke="#12292c" stroke-width="1.25"/>
+<text x="172" y="653" font-family="'Helvetica Neue', Helvetica, Arial, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif" font-size="16" font-weight="700" fill="#12292c" text-anchor="start">みんなを誘う</text>
+<text x="172" y="670" font-family="'SFMono-Regular', Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="11.5" font-weight="400" fill="#56676a" text-anchor="start">/home  /team</text>
+<text x="172" y="692" font-family="'Helvetica Neue', Helvetica, Arial, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif" font-size="13" font-weight="400" fill="#12292c" text-anchor="start">15・20・30分から選び、</text>
+<text x="172" y="710" font-family="'Helvetica Neue', Helvetica, Arial, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif" font-size="13" font-weight="400" fill="#12292c" text-anchor="start">チーム全員に送る</text>
+<rect x="440" y="628" width="216" height="114" fill="#d9f1f2" stroke="#009ca1" stroke-width="2.5"/>
+<rect x="626" y="628" width="30" height="30" fill="#009ca1"/>
+<text x="641" y="650" font-family="'Helvetica Neue', Helvetica, Arial, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif" font-size="19" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+<text x="452" y="653" font-family="'Helvetica Neue', Helvetica, Arial, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif" font-size="16" font-weight="700" fill="#12292c" text-anchor="start">通知が届く</text>
+<text x="452" y="670" font-family="'SFMono-Regular', Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="11.5" font-weight="400" fill="#56676a" text-anchor="start">/notifications</text>
+<text x="452" y="692" font-family="'Helvetica Neue', Helvetica, Arial, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif" font-size="13" font-weight="400" fill="#12292c" text-anchor="start">誘いをタップしても</text>
+<text x="452" y="710" font-family="'Helvetica Neue', Helvetica, Arial, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif" font-size="13" font-weight="400" fill="#12292c" text-anchor="start">既読になるだけ。</text>
+<text x="452" y="728" font-family="'Helvetica Neue', Helvetica, Arial, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif" font-size="13" font-weight="400" fill="#12292c" text-anchor="start">参加も返事もできない</text>
+<rect x="160" y="780" width="20" height="13" fill="#ffffff" stroke="#12292c" stroke-width="1.25"/>
+<text x="188" y="791" font-family="'Helvetica Neue', Helvetica, Arial, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif" font-size="12" font-weight="400" fill="#12292c" text-anchor="start">画面</text>
+<rect x="244" y="780" width="20" height="13" fill="#d9f1f2"/>
+<text x="272" y="791" font-family="'Helvetica Neue', Helvetica, Arial, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif" font-size="12" font-weight="400" fill="#12292c" text-anchor="start">通知・カード</text>
+<path d="M374,787 H388" fill="none" stroke="#009ca1" stroke-width="4" marker-end="url(#loop)"/>
+<text x="410" y="791" font-family="'Helvetica Neue', Helvetica, Arial, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif" font-size="12" font-weight="400" fill="#12292c" text-anchor="start">毎日のループ</text>
+<rect x="512" y="779" width="15" height="15" fill="#009ca1"/>
+<text x="535" y="791" font-family="'Helvetica Neue', Helvetica, Arial, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif" font-size="12" font-weight="400" fill="#12292c" text-anchor="start">要修正。番号は直す順</text>
+<path d="M682,787 H710" fill="none" stroke="#12292c" stroke-width="1.25" stroke-dasharray="5 4" marker-end="url(#line)"/>
+<text x="718" y="791" font-family="'Helvetica Neue', Helvetica, Arial, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif" font-size="12" font-weight="400" fill="#12292c" text-anchor="start">まだない導線</text>
+</svg>
