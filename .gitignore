@@ -60,6 +60,7 @@ dist/
 
 # Claude Related 
 .claude/
+CLAUDE.local.md
 
 # Local-only notes / TODOs (not shared)
 local-docs/
