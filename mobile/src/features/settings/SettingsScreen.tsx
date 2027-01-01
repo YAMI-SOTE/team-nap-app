@@ -71,6 +71,7 @@ export default function SettingsScreen() {
             />
             <SettingsRow
               label="仮眠の終了"
+              hint="OFF にしてもアラームは鳴ります"
               variant="control"
               trailing={
                 <Toggle
