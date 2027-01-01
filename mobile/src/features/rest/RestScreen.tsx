@@ -1,6 +1,9 @@
 import { useState, useEffect, useRef } from "react";
 import {
+  Alert,
+  AppState,
   LayoutChangeEvent,
+  Linking,
   ScrollView,
   StyleSheet,
   Text,
@@ -18,13 +21,33 @@ import {
   CAT_SLEEPING_FRAMES,
   CAT_SLEEPING_FRAME_MS,
 } from "@/constants/characters";
-import { toClockTime, toISODate } from "@/utils/date";
+import { useAuth } from "@/features/auth/AuthContext";
+import { toClockTime } from "@/utils/date";
+import {
+  napWindow,
+  pauseNapTimer,
+  remainingMs,
+  remainingSeconds,
+  resumeNapTimer,
+  startNapTimer,
+  type NapTimer,
+  type RunningNapTimer,
+} from "@/utils/napTimer";
 import { setMyStatus } from "@/services/team";
-import { cancelNapEndAlarm, scheduleNapEndAlarm } from "@/services/push";
+import { napTimerStorage } from "@/services/napTimerStorage";
+import {
+  cancelNapEndAlarm,
+  ensureNapAlarmPermission,
+  scheduleNapEndAlarm,
+} from "@/services/push";
 import { startNapSession, endNapSession } from "@/services/rest";
 
 // 15分（900秒）
 const INITIAL_TIME = 15 * 60;
+// 表示の更新間隔。残り時間は毎回計算し直すので、精度には関係しない。
+const TICK_MS = 250;
+// 予定時刻からこの時間内に気づけたら「開いたまま 0:00 になった」とみなす。
+const LIVE_FINISH_MS = 2000;
 const STROKE_WIDTH = 12;
 
 // Figma（S02-02_Nap_Timer, node 138:695）実測値。
@@ -39,25 +62,40 @@ const CARD_BG = "#F7FAFA";
 
 export default function RestScreen() {
   const router = useRouter();
+  const { user } = useAuth();
+  const userId = user?.id;
+  // null = まだ始めていない。残り時間の元になるのは常にこの値。
+  const [timer, setTimer] = useState<NapTimer | null>(null);
   const [timeLeft, setTimeLeft] = useState(INITIAL_TIME);
-  const [isActive, setIsActive] = useState(false);
-  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const prevTimeLeftRef = useRef(INITIAL_TIME);
+  // 保存済みの仮眠を読み終えるまでは、新しい仮眠を始めさせない。
+  const [restored, setRestored] = useState(false);
+  const startingRef = useRef(false);
+  const finishedRef = useRef(false);
+  const mountedRef = useRef(true);
 
   // While the nap screen is open, show up as 仮眠中 to teammates; flip
   // back to 作業中 on leave. Best-effort (no-ops when not in a team).
   useEffect(() => {
+    mountedRef.current = true;
     setMyStatus("resting");
     return () => {
+      mountedRef.current = false;
       setMyStatus("online");
       // Clear the live "あと◯分" card no matter how the screen is left
       // (finished, cancelled, back, auto-complete → rating).
       endNapSession();
       // Leaving the screen means this nap is over one way or another, so
-      // the pending alarm must not outlive it.
+      // the pending alarm and the saved timer must not outlive it.
       void cancelNapEndAlarm();
+      void napTimerStorage.clear();
     };
   }, []);
+
+  const applyTimer = (next: NapTimer) => {
+    setTimer(next);
+    setTimeLeft(remainingSeconds(next, Date.now()));
+    if (userId) void napTimerStorage.save(userId, next);
+  };
 
   // Publish / refresh the live nap session whenever the countdown starts
   // or resumes, so teammates' "あと◯分" tracks the real wake time.
@@ -66,47 +104,75 @@ export default function RestScreen() {
   // wakes the user: the countdown below only runs while the app is
   // foregrounded, and a napping phone is locked. Pausing cancels it so a
   // paused nap does not ring at the old time.
-  useEffect(() => {
-    if (isActive && timeLeft > 0) {
-      startNapSession(Math.ceil(timeLeft / 60));
-      void scheduleNapEndAlarm(timeLeft);
-    } else {
-      void cancelNapEndAlarm();
-    }
-  }, [isActive]);
-
-  const buildNapWindow = (elapsedSeconds: number) => {
-    const minutes = Math.round(elapsedSeconds / 60);
-    const now = new Date();
-    const startedAt = new Date(now.getTime() - elapsedSeconds * 1000);
-    return {
-      minutes,
-      date: toISODate(now),
-      start: toClockTime(startedAt),
-      end: toClockTime(now),
-    };
+  const runTimer = (next: RunningNapTimer) => {
+    applyTimer(next);
+    const leftMs = remainingMs(next, Date.now());
+    if (leftMs <= 0) return;
+    startNapSession(Math.ceil(leftMs / 60_000));
+    void scheduleNapEndAlarm(leftMs / 1000);
   };
+
+  // アプリが終了していた場合は、保存した仮眠の続きから始める。
+  useEffect(() => {
+    if (!userId) return;
+    let cancelled = false;
+    void napTimerStorage.load(userId).then((saved) => {
+      if (cancelled) return;
+      if (saved?.status === "running") runTimer(saved);
+      else if (saved) applyTimer(saved);
+      setRestored(true);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [userId]);
 
   // The nap is recorded on the rating screen (with the wake / focus
   // rating), which then opens the ふりかえり screen with the AI advice.
-  const goToRating = (elapsedSeconds: number) => {
-    const { minutes, start, end } = buildNapWindow(elapsedSeconds);
+  const goToRating = (finished: NapTimer | null) => {
+    if (finishedRef.current) return;
+    finishedRef.current = true;
+    const now = Date.now();
+    // 始める前の「終了」は 0 分（評価画面側で記録しない）。
+    const { minutes, date, start, end } = napWindow(
+      finished ?? startNapTimer(INITIAL_TIME * 1000, now),
+      now,
+    );
     router.replace({
       pathname: "/naps/rating",
-      params: { minutes: String(minutes), start, end },
+      params: { minutes: String(minutes), date, start, end },
     });
   };
 
-  // When the countdown reaches zero on its own, go to the rating screen.
+  // Redraw the countdown. The interval stops while the phone is locked, so
+  // recompute right away when the app comes back.
   useEffect(() => {
-    const prev = prevTimeLeftRef.current;
-    prevTimeLeftRef.current = timeLeft;
-    if (timeLeft === 0 && prev > 0 && prev <= 2) {
-      // Finished with the app open — the alarm is redundant now.
-      void cancelNapEndAlarm();
-      goToRating(INITIAL_TIME);
-    }
-  }, [timeLeft]);
+    if (timer?.status !== "running") return;
+
+    const tick = () => {
+      const now = Date.now();
+      const left = remainingSeconds(timer, now);
+      setTimeLeft(left);
+      if (left > 0) return;
+
+      clearInterval(interval);
+      // 開いたまま 0:00 になったときだけ評価へ進む。ロック中に過ぎていたら
+      // 0:00 で止めて、本人が「終了」を押すのを待つ。
+      const finishedLive =
+        now - timer.endsAt < LIVE_FINISH_MS &&
+        AppState.currentState !== "background";
+      if (finishedLive) goToRating(timer);
+    };
+
+    const interval = setInterval(tick, TICK_MS);
+    const sub = AppState.addEventListener("change", (state) => {
+      if (state === "active") tick();
+    });
+    return () => {
+      clearInterval(interval);
+      sub.remove();
+    };
+  }, [timer]);
 
   // 実際に描画された画面幅を onLayout で測定する。
   // Dimensions.get('window') はWeb環境で実際の表示幅とズレることがあるため、
@@ -128,61 +194,71 @@ export default function RestScreen() {
   const RADIUS = Math.max((TIMER_SIZE - STROKE_WIDTH) / 2, 0);
   const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
-  useEffect(() => {
-    if (isActive) {
-      intervalRef.current = setInterval(() => {
-        setTimeLeft((prev) => {
-          if (prev <= 1) {
-            if (intervalRef.current) clearInterval(intervalRef.current);
-            setIsActive(false);
-            return 0;
-          }
-          return prev - 1;
-        });
-      }, 1000);
-    }
-
-    return () => {
-      if (intervalRef.current) clearInterval(intervalRef.current);
-    };
-  }, [isActive]);
-
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
     const secs = seconds % 60;
     return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
   };
 
+  const isActive = timer?.status === "running";
+  const isFinished = isActive && timeLeft === 0;
+
   // Clock time the timer will reach 0 → shown in the speech bubble.
-  const wakeAt = toClockTime(new Date(Date.now() + timeLeft * 1000));
+  const wakeAt = toClockTime(
+    new Date(isActive ? timer.endsAt : Date.now() + timeLeft * 1000),
+  );
 
   const progress = timeLeft / INITIAL_TIME;
   const strokeDashoffset = CIRCUMFERENCE * (1 - progress);
 
+  const startNew = () => {
+    if (!mountedRef.current) return;
+    runTimer(startNapTimer(INITIAL_TIME * 1000, Date.now()));
+  };
+
+  const handleStart = async () => {
+    if (!restored || startingRef.current) return;
+    startingRef.current = true;
+    const canRing = await ensureNapAlarmPermission();
+    startingRef.current = false;
+    if (!mountedRef.current) return;
+    if (canRing) {
+      startNew();
+      return;
+    }
+    Alert.alert(
+      "アラームが鳴りません",
+      "通知が許可されていないため、仮眠が終わってもお知らせできません。設定で通知を許可してください。",
+      [
+        { text: "設定を開く", onPress: () => void Linking.openSettings() },
+        { text: "このまま始める", onPress: startNew },
+      ],
+    );
+  };
+
   const handleStartPause = () => {
-    setIsActive((prev) => !prev);
+    if (!timer) {
+      void handleStart();
+    } else if (timer.status === "running") {
+      applyTimer(pauseNapTimer(timer, Date.now()));
+      void cancelNapEndAlarm();
+    } else {
+      runTimer(resumeNapTimer(timer, Date.now()));
+    }
   };
 
   const handleReset = () => {
-    setIsActive(false);
+    setTimer(null);
     setTimeLeft(INITIAL_TIME);
-    prevTimeLeftRef.current = INITIAL_TIME;
+    void cancelNapEndAlarm();
+    void napTimerStorage.clear();
     // Stay on screen but no longer napping → drop the teammate card now.
     endNapSession();
   };
 
-  const handleEnd = () => {
-    setIsActive(false);
-    const elapsedSeconds = INITIAL_TIME - timeLeft;
-    setTimeLeft(0);
-    goToRating(elapsedSeconds);
-  };
+  const handleEnd = () => goToRating(timer);
 
-  const playPauseLabel = isActive
-    ? "一時停止"
-    : timeLeft === INITIAL_TIME
-    ? "開始"
-    : "再開";
+  const playPauseLabel = isActive ? "一時停止" : timer ? "再開" : "開始";
 
   return (
     <View style={styles.container} onLayout={handleLayout}>
@@ -223,8 +299,9 @@ export default function RestScreen() {
               />
               <View style={styles.bubble}>
                 <Text style={styles.bubbleText}>
-                  ゆっくり休んでね{"\n"}
-                  {wakeAt} に起こすよ
+                  {isFinished
+                    ? "時間になったよ\n「終了」を押してね"
+                    : `ゆっくり休んでね\n${wakeAt} に起こすよ`}
                 </Text>
                 <View style={styles.bubbleTail} />
               </View>
@@ -281,9 +358,16 @@ export default function RestScreen() {
               <Pressable
                 style={styles.buttonContainer}
                 onPress={handleStartPause}
+                disabled={isFinished}
                 testID="timer-play-pause-button"
               >
-                <View style={[styles.iconButton, styles.playPauseButton]}>
+                <View
+                  style={[
+                    styles.iconButton,
+                    styles.playPauseButton,
+                    isFinished && styles.buttonDisabled,
+                  ]}
+                >
                   <Ionicons
                     name={isActive ? "pause" : "play"}
                     size={32}
@@ -364,6 +448,9 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.08,
     shadowRadius: 6,
     elevation: 4,
+  },
+  buttonDisabled: {
+    opacity: 0.4,
   },
   bubbleTail: {
     position: "absolute",

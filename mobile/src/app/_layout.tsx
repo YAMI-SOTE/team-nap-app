@@ -12,6 +12,7 @@ import { NotificationsProvider } from "@/features/notifications/NotificationsPro
 import { RealtimeProvider } from "@/features/realtime/RealtimeProvider";
 import { useProtectedRoute } from "@/hooks/useProtectedRoute";
 import { useForegroundCalendarSync } from "@/hooks/useForegroundCalendarSync";
+import { useResumeNap } from "@/hooks/useResumeNap";
 import WebFrame from "@/components/WebFrame";
 import BootOverlay from "@/components/BootOverlay";
 // Side-effect: injects global CSS on web (focus-ring reset, color-scheme).
@@ -23,6 +24,8 @@ function RootNavigator() {
   // Redirect on every navigation according to the session (also catches a
   // directly-typed URL on web).
   useProtectedRoute();
+  // Go back to a nap that was still running when the app was killed.
+  useResumeNap();
   // Keep Google Calendar events fresh on foreground (throttled, silent).
   useForegroundCalendarSync();
 
