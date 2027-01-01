@@ -147,7 +147,6 @@ Next Action:
 | P1 | **`ensureUser` / `DEV_USER_ID` / `currentUserId()` の削除**（現行経路では未到達の旧開発用コード） | §22 |
 | P1 | **Sign in with Apple**（Google ログインを v1 で出す場合のみ。Apple ガイドライン 4.8）— 出さない場合は Google ログインを UI から隠す | §25 |
 | P1 | **プッシュ通知の APNs キー登録**（`eas credentials`）と TestFlight での配信確認 — コードは実装済み、EAS project id も `app.json` に設定済み | [notifications.md](../design/notifications.md) |
-| P1 | **通知の個別トグルが効かない** — 設定画面の 4 つのトグル（`notifyNapSuggestion` / `notifyNapEnd` / `notifyTeamNapSuggestion` / `notifyWakeSupport`）は保存されるだけで、`addNotification`・プッシュ送信のどこからも参照されていない。OFF にしても通知が届く | [requirements.md](../product/requirements.md) §5 FR-Z9 / FR-C4 |
 | P1 | **起床サポートを OFF にできない** — `TeamMembership.wakeAssistEnabled` を変える API・画面が無く常に ON。設定画面の「メンバーからの起床サポート」は別の値（`notifyWakeSupport`）を保存するだけ。トグルを `wakeAssistEnabled` に統合する | [requirements.md](../product/requirements.md) §5 FR-T9 |
 | P1 | **本番インフラ** — VPS・ドメイン・HTTPS（Caddy 設定済み）・バックアップ・死活監視・エラー追跡 | [split-deployment.md](../deployment/split-deployment.md) §2 C-6 |
 | P2 | **CI が無い** — PR ごとに backend `tsc`/`test`、mobile `tsc` を回す GitHub Actions（現状は PR タイトル検査のみ）。**テストは `DATABASE_URL` が必須**（値はダミーで可）なので CI の env に設定する | §2 / §6 |

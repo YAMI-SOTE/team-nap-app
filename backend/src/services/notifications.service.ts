@@ -11,6 +11,32 @@ type NotificationKind =
   | "weekly_review"
   | "member_joined";
 
+/**
+ * The Settings › 通知 switch that governs each kind. A kind without an
+ * entry has no switch and is always delivered. `notifyNapSuggestion` is
+ * not listed because nothing sends a personal nap suggestion yet.
+ */
+const TOGGLE_BY_KIND = {
+  nap_ended: "notifyNapEnd",
+  team_nap_suggestion: "notifyTeamNapSuggestion",
+  rest_request: "notifyTeamNapSuggestion",
+  wake_request: "notifyWakeSupport",
+} as const satisfies Partial<Record<NotificationKind, string>>;
+
+type ToggleKey = (typeof TOGGLE_BY_KIND)[keyof typeof TOGGLE_BY_KIND];
+
+/**
+ * True when the user switched this kind off. No settings row means the
+ * defaults, which are all on. Pure — exported for tests.
+ */
+export function isMuted(
+  kind: NotificationKind,
+  toggles: Record<ToggleKey, boolean> | null,
+): boolean {
+  if (!toggles || !(kind in TOGGLE_BY_KIND)) return false;
+  return !toggles[TOGGLE_BY_KIND[kind as keyof typeof TOGGLE_BY_KIND]];
+}
+
 export type NotificationItem = {
   id: string;
   kind: NotificationKind;
@@ -134,7 +160,6 @@ export async function listNotifications(
   return rows.map((r) => toItem(r, now));
 }
 
-/** Append a notification to `userId`'s feed (and push it to their devices). */
 export type AddNotificationOptions = {
   /**
    * Send an Expo push as well as writing the feed row. Default true.
@@ -147,11 +172,28 @@ export type AddNotificationOptions = {
   push?: boolean;
 };
 
+/**
+ * Append a notification to `userId`'s feed (and push it to their devices).
+ *
+ * Returns `null` without writing anything when the user switched this kind
+ * off. Callers must not pass that on to whoever triggered it: the sender
+ * is never told that a teammate muted them (docs/product §5 D8).
+ */
 export async function addNotification(
   userId: string,
   input: NewNotification,
   options: AddNotificationOptions = {},
-): Promise<NotificationItem> {
+): Promise<NotificationItem | null> {
+  const toggles = await prisma.onboarding.findUnique({
+    where: { userId },
+    select: {
+      notifyNapEnd: true,
+      notifyTeamNapSuggestion: true,
+      notifyWakeSupport: true,
+    },
+  });
+  if (isMuted(input.kind, toggles)) return null;
+
   const row = await prisma.notification.create({
     data: { userId, kind: input.kind, title: input.title, body: input.body },
   });

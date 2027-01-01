@@ -1,7 +1,44 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { describeTime } from "./notifications.service.js";
+import { describeTime, isMuted } from "./notifications.service.js";
+
+describe("isMuted", () => {
+  const allOn = {
+    notifyNapEnd: true,
+    notifyTeamNapSuggestion: true,
+    notifyWakeSupport: true,
+  };
+  const allOff = {
+    notifyNapEnd: false,
+    notifyTeamNapSuggestion: false,
+    notifyWakeSupport: false,
+  };
+
+  it("delivers everything when the switches are on or never set", () => {
+    for (const kind of ["nap_ended", "team_nap_suggestion", "rest_request", "wake_request"] as const) {
+      assert.equal(isMuted(kind, allOn), false);
+      assert.equal(isMuted(kind, null), false);
+    }
+  });
+
+  it("mutes only the kinds that belong to the switch", () => {
+    const teamOff = { ...allOn, notifyTeamNapSuggestion: false };
+    assert.equal(isMuted("team_nap_suggestion", teamOff), true);
+    assert.equal(isMuted("rest_request", teamOff), true);
+    assert.equal(isMuted("wake_request", teamOff), false);
+    assert.equal(isMuted("nap_ended", teamOff), false);
+
+    assert.equal(isMuted("wake_request", { ...allOn, notifyWakeSupport: false }), true);
+    assert.equal(isMuted("nap_ended", { ...allOn, notifyNapEnd: false }), true);
+  });
+
+  it("never mutes kinds that have no switch", () => {
+    for (const kind of ["welcome", "weekly_review", "member_joined"] as const) {
+      assert.equal(isMuted(kind, allOff), false);
+    }
+  });
+});
 
 describe("describeTime", () => {
   const now = new Date("2026-09-03T12:00:00");

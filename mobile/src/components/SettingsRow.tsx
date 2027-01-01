@@ -6,6 +6,8 @@ import { CaretRightIcon } from "@/components/icons";
 
 type SettingsRowProps = {
   label: string;
+  /** Small note under the label. */
+  hint?: string;
   /** Makes the row a button; shows a caret unless `trailing` is given. */
   onPress?: () => void;
   /** Custom trailing element (e.g. a `<Toggle>`). */
@@ -28,6 +30,7 @@ type SettingsRowProps = {
  */
 export default function SettingsRow({
   label,
+  hint,
   onPress,
   trailing,
   danger = false,
@@ -54,6 +57,7 @@ export default function SettingsRow({
         </Text>
         {resolvedTrailing}
       </Container>
+      {hint ? <Text style={styles.hint}>{hint}</Text> : null}
       {divider ? <View style={styles.divider} /> : null}
     </View>
   );
@@ -84,6 +88,12 @@ const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 24,
     color: colors.textPrimary,
+  },
+  hint: {
+    marginTop: -8,
+    fontSize: 12,
+    lineHeight: 18,
+    color: colors.textSecondary,
   },
   labelDanger: {
     color: colors.textDanger,

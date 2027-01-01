@@ -16,7 +16,7 @@
 | 関数 | 役割 |
 | --- | --- |
 | `listNotifications(userId)` | 新しい順。初回は welcome を遅延 seed（冪等） |
-| `addNotification(userId, { kind, title, body }, { push })` | 行を作成し、**realtime ソケットへ即送信**し、非同期でプッシュも投げる（`push: false` でプッシュだけ抑止） |
+| `addNotification(userId, { kind, title, body }, { push })` | 設定のトグルが OFF なら何もせず `null` を返す（下記）。ON なら行を作成し、**realtime ソケットへ即送信**し、非同期でプッシュも投げる（`push: false` でプッシュだけ抑止） |
 | `markNotificationRead(userId, id)` / `markAllNotificationsRead(userId)` | `readAt` を設定 |
 
 - **`createdAt` が唯一の真実。** 相対時刻ラベル（「たった今」「2分前」「3時間前」
@@ -51,6 +51,23 @@ member_joined | team_nap_suggestion`。
 | `team.service.suggestTeamNap` | `team_nap_suggestion` | 自分以外の全メンバー |
 | `jobs/nap-end.job` | `nap_ended` | 仮眠が予定時刻に達した本人（**プッシュは抑止**、下記） |
 | `jobs/weekly-review.job` | `weekly_review` | 全ユーザー（月曜 9:00 JST 以降、週 1 回） |
+
+---
+
+### 個別トグル（設定 › 通知）
+
+`addNotification` が送る直前に確かめる。OFF の種類は、フィードにも行を作らない。
+
+| トグル | 止まる kind |
+| --- | --- |
+| 仮眠の提案（`notifyNapSuggestion`） | なし（個人向けの提案通知は未実装） |
+| 仮眠の終了（`notifyNapEnd`） | `nap_ended` |
+| チームからの仮眠提案（`notifyTeamNapSuggestion`） | `team_nap_suggestion` / `rest_request` |
+| メンバーからの起床サポート（`notifyWakeSupport`） | `wake_request` |
+
+- `welcome` / `weekly_review` / `member_joined` にはトグルが無く、常に届く。
+- **送った人には、相手が OFF にしていることを知らせない。** ナッジも提案も成功として返す。
+- **起床アラームは「仮眠の終了」を OFF にしても鳴る。** 寝過ごさないようにするため。
 
 ---
 
