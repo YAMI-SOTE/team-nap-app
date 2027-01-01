@@ -156,5 +156,57 @@ describe("decideRestTiming", () => {
     assert.equal(result.shouldRest, false);
     assert.equal(result.needScore, 1);
     assert.equal(result.reasonCode, "NO_REST_NEEDED");
+    assert.deepEqual(result.reasons, []);
+  });
+
+  // ⑧ 提案した理由
+  it("当てはまった理由だけを返す", () => {
+    const result = decideRestTiming({
+      usualSleepStart: "23:30",
+      lastRestTime: null,
+      currentTime: "14:20",
+      freeTimes: [
+        { start: "14:30", end: "15:00", durationMinutes: 30 },
+      ],
+    });
+
+    assert.deepEqual(result.reasons, [
+      { code: "AFTERNOON_DIP" },
+      { code: "FREE_UNTIL", until: "15:00" },
+      { code: "NO_NAP_TODAY" },
+    ]);
+  });
+
+  it("後ろに予定がなければ、空いていることを理由にしない", () => {
+    const result = decideRestTiming({
+      usualSleepStart: "23:30",
+      lastRestTime: "11:00",
+      currentTime: "14:20",
+      freeTimes: [
+        { start: "14:20", end: "24:00", durationMinutes: 580 },
+      ],
+    });
+
+    assert.deepEqual(result.reasons, [
+      { code: "AFTERNOON_DIP" },
+      { code: "LONG_SINCE_NAP" },
+    ]);
+  });
+
+  it("提案が夕方になったら、昼過ぎを理由にしない", () => {
+    const result = decideRestTiming({
+      usualSleepStart: "23:30",
+      lastRestTime: null,
+      currentTime: "15:30",
+      freeTimes: [
+        { start: "17:00", end: "18:00", durationMinutes: 60 },
+      ],
+    });
+
+    assert.equal(result.recommendedStart, "17:00");
+    assert.deepEqual(result.reasons, [
+      { code: "FREE_UNTIL", until: "18:00" },
+      { code: "NO_NAP_TODAY" },
+    ]);
   });
 });

@@ -30,6 +30,13 @@ export type RestReasonCode =
   | "TOO_LATE"
   | "NO_REST_NEEDED";
 
+// 提案した理由。画面の「なぜこの時間？」に出すので、当てはまったものだけを入れる
+export type RestReason =
+  | { code: "AFTERNOON_DIP" } // 提案した開始時刻が 13:00〜16:00
+  | { code: "FREE_UNTIL"; until: string } // 次の予定まで空いている
+  | { code: "NO_NAP_TODAY" } // 今日の仮眠の記録がない
+  | { code: "LONG_SINCE_NAP" }; // 前回の仮眠から 120 分以上
+
 // 判定結果
 export type RestDecisionResult = {
   shouldRest: boolean;
@@ -45,6 +52,9 @@ export type RestDecisionResult = {
   recommendedEnd: string | null;
 
   reasonCode: RestReasonCode;
+
+  // 提案した理由（提案しないときは空）
+  reasons: RestReason[];
 };
 
 // 調整可能な判定パラメータ
@@ -58,6 +68,9 @@ const LONG_TIME_SINCE_REST_MINUTES = 120; //
 
 // 就寝前
 const NO_REST_BEFORE_SLEEP_MINUTES = 120; // COTEXTUALISE
+
+// 1日の終わり。空き時間がここまで続くときは、後ろに予定がない
+const END_OF_DAY_TIME = "24:00";
 
 // 午後の優先時間帯
 const PREFERRED_START_MINUTES = 13 * 60; // 13:00
@@ -195,7 +208,38 @@ function noRestResult(
     recommendedStart: null,
     recommendedEnd: null,
     reasonCode,
+    reasons: [],
   };
+}
+
+// 提案した理由を集める。提案するかどうかの判定には使わない
+function collectReasons(
+  freeTime: FreeTime,
+  lastRestTime: string | null,
+): RestReason[] {
+  const reasons: RestReason[] = [];
+
+  const startMinutes = timeToMinutes(freeTime.start);
+  if (
+    startMinutes >= PREFERRED_START_MINUTES &&
+    startMinutes <= PREFERRED_END_MINUTES
+  ) {
+    reasons.push({ code: "AFTERNOON_DIP" });
+  }
+
+  // 予定がない日は「空いている」と言わない。カレンダーを
+  // 連携していないだけで、実際に空いているとは限らないため
+  if (freeTime.end !== END_OF_DAY_TIME) {
+    reasons.push({ code: "FREE_UNTIL", until: freeTime.end });
+  }
+
+  // 必要度スコアが足りて提案に進むのは、今日まだ休んでいないか、
+  // 前回から 120 分以上たっているときだけ
+  reasons.push({
+    code: lastRestTime === null ? "NO_NAP_TODAY" : "LONG_SINCE_NAP",
+  });
+
+  return reasons;
 }
 
 // メインの休息判定
@@ -318,5 +362,9 @@ export function decideRestTiming(
     recommendedStart,
     recommendedEnd,
     reasonCode: "REST_RECOMMENDED",
+    reasons: collectReasons(
+      selectedFreeTime,
+      lastRestTime,
+    ),
   };
 }
