@@ -7,6 +7,13 @@ export type RestReasonCode =
   | "TOO_LATE"
   | "NO_REST_NEEDED";
 
+/** 提案した理由。サーバーは当てはまったものだけを返す。 */
+export type RestReason =
+  | { code: "AFTERNOON_DIP" }
+  | { code: "FREE_UNTIL"; until: string }
+  | { code: "NO_NAP_TODAY" }
+  | { code: "LONG_SINCE_NAP" };
+
 export type RestDecisionResponse = {
   shouldRest: boolean;
   needScore: number;
@@ -14,6 +21,8 @@ export type RestDecisionResponse = {
   recommendedStart: string | null;
   recommendedEnd: string | null;
   reasonCode: RestReasonCode;
+  /** 更新前のサーバーは返さない。 */
+  reasons?: RestReason[];
 };
 
 export async function getRestRecommendation(): Promise<RestDecisionResponse> {
