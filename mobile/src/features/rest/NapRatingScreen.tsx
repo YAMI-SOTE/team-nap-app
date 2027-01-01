@@ -36,8 +36,9 @@ const FOCUS_LEVELS = [1, 2, 3, 4, 5];
  */
 export default function NapRatingScreen() {
   const router = useRouter();
-  const { minutes, start, end } = useLocalSearchParams<{
+  const { minutes, date, start, end } = useLocalSearchParams<{
     minutes?: string;
+    date?: string;
     start?: string;
     end?: string;
   }>();
@@ -68,7 +69,7 @@ export default function NapRatingScreen() {
 
     try {
       const nap = await createNap({
-        date: toISODate(new Date()),
+        date: date ?? toISODate(new Date()),
         start,
         end,
         minutes: mins,

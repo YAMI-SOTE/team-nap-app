@@ -120,6 +120,26 @@ export function addPushReceivedListener(onPush: () => void): () => void {
 const NAP_ALARM_ID = "nap-end-alarm";
 
 /**
+ * Whether the nap alarm can ring. Asks for permission if the user has never
+ * been asked — until then iOS shows no notification switch in Settings, so
+ * sending them there would be a dead end.
+ *
+ * Web never rings and has no settings to open (it is dev-only), so it
+ * reports `true` to skip the warning.
+ */
+export async function ensureNapAlarmPermission(): Promise<boolean> {
+  if (Platform.OS === "web") return true;
+  try {
+    const current = await Notifications.getPermissionsAsync();
+    if (current.granted) return true;
+    if (!current.canAskAgain) return false;
+    return (await Notifications.requestPermissionsAsync()).granted;
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Ring when the nap is due to end.
  *
  * This is a *local* notification on purpose. A napping phone is locked
